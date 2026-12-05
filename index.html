@@ -1,0 +1,2360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ameera Staff" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0E3A40" />
+  <title>Ameera Maldives — Staff Attendance</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+/* ==========================================================================
+   Ameera Maldives — Staff Attendance & 1-Hour Break Portal
+   Coastal Luxury Editorial Palette matching ameera-maldives
+   ========================================================================== */
+
+:root {
+  --bg-canvas: #FAF7F2;
+  --bg-linen: #F2ECE2;
+  --bg-surface: #FFFFFF;
+  --teal-deep: #0E3A40;
+  --teal-lagoon: #1D7882;
+  --teal-lagoon-hover: #17626A;
+  --teal-soft: rgba(29, 120, 130, 0.10);
+  --accent-coral: #C97A53;
+  --accent-coral-hover: #B56842;
+  --accent-coral-soft: rgba(201, 122, 83, 0.14);
+
+  --ink: #1E2424;
+  --ink-muted: #566160;
+  --ink-on-dark: #F7F4EE;
+
+  --success: #15803D;
+  --success-bg: #DCFCE7;
+  --success-border: #86EFAC;
+  --danger: #B91C1C;
+  --danger-bg: #FEE2E2;
+  --danger-border: #FCA5A5;
+  --warning: #B45309;
+  --warning-bg: #FEF3C7;
+  --warning-border: #FCD34D;
+  --info: #0369A1;
+  --info-bg: #E0F2FE;
+
+  --border-hairline: rgba(30, 36, 36, 0.11);
+  --border-strong: rgba(30, 36, 36, 0.22);
+
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 12px 32px rgba(14, 58, 64, 0.08);
+  --shadow-hero: 0 16px 36px rgba(14, 58, 64, 0.22);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: max(14px, env(safe-area-inset-top)) 14px max(28px, env(safe-area-inset-bottom));
+}
+
+.app-shell {
+  width: 100%;
+  max-width: 480px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Header */
+.hero-header {
+  background: linear-gradient(140deg, var(--teal-deep) 0%, #144A52 55%, var(--teal-lagoon) 100%);
+  color: var(--ink-on-dark);
+  border-radius: var(--radius-lg);
+  padding: 20px 18px 18px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-hero);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-header::after {
+  content: "";
+  position: absolute;
+  inset: auto -40px -45px auto;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201, 122, 83, 0.28) 0%, rgba(201, 122, 83, 0) 70%);
+  pointer-events: none;
+}
+
+.hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.brand-eyebrow {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: rgba(247, 244, 238, 0.78);
+  margin-bottom: 2px;
+}
+
+.brand-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  line-height: 1.08;
+}
+
+.brand-sub {
+  margin: 3px 0 0;
+  font-size: 0.8rem;
+  color: rgba(247, 244, 238, 0.85);
+}
+
+.mode-pill {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #FAF7F2;
+}
+
+.mode-pill.is-live {
+  background: rgba(21, 128, 61, 0.35);
+  border-color: rgba(134, 239, 172, 0.5);
+}
+
+.clock-row {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.clock-time {
+  font-size: 1.65rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.5px;
+}
+
+.clock-date {
+  font-size: 0.78rem;
+  color: rgba(247, 244, 238, 0.82);
+  text-align: right;
+}
+
+/* Wi-Fi Banner */
+.wifi-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-linen);
+  color: var(--ink);
+}
+
+.wifi-banner__left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.wifi-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--ink-muted);
+}
+
+.wifi-banner.wifi-ok {
+  background: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success);
+}
+
+.wifi-banner.wifi-ok .wifi-dot {
+  background: var(--success);
+}
+
+.wifi-banner.wifi-blocked {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+.wifi-banner.wifi-blocked .wifi-dot {
+  background: var(--danger);
+}
+
+.wifi-banner__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn-chip {
+  appearance: none;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid currentColor;
+  color: inherit;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-chip:active {
+  transform: scale(0.97);
+}
+
+/* Demo Notice Bar */
+.demo-bar {
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  color: var(--warning);
+  border-radius: var(--radius-md);
+  padding: 9px 12px;
+  margin-bottom: 12px;
+  font-size: 0.76rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Segmented Tabs */
+.segmented-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 5px;
+  background: var(--bg-linen);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+  margin-bottom: 12px;
+}
+
+.seg-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 10px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.seg-btn.active {
+  background: var(--bg-surface);
+  color: var(--teal-deep);
+  box-shadow: 0 2px 8px rgba(14, 58, 64, 0.10);
+}
+
+/* Cards */
+.card {
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  margin-bottom: 12px;
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-card);
+}
+
+.field-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+
+select,
+input,
+textarea {
+  width: 100%;
+  padding: 12px 13px;
+  border-radius: 11px;
+  border: 1px solid var(--border-strong);
+  background: #FFFFFF;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.95rem;
+  margin-bottom: 12px;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+select:focus,
+input:focus,
+textarea:focus {
+  border-color: var(--teal-lagoon);
+  box-shadow: 0 0 0 3px var(--teal-soft);
+}
+
+textarea {
+  min-height: 76px;
+  resize: vertical;
+}
+
+/* Team Selector */
+.team-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.team-option {
+  appearance: none;
+  padding: 11px 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-canvas);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  transition: all 150ms ease;
+}
+
+.team-option span {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.team-option.active {
+  background: var(--teal-deep);
+  border-color: var(--teal-deep);
+  color: #FFFFFF;
+}
+
+.team-option.active span {
+  color: rgba(247, 244, 238, 0.8);
+}
+
+.shift-banner {
+  background: var(--bg-linen);
+  border-radius: 11px;
+  padding: 10px 12px;
+  font-size: 0.8rem;
+  color: var(--ink);
+  margin-bottom: 14px;
+  line-height: 1.4;
+}
+
+/* Staff Today Status Pills */
+.daily-status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+  min-height: 26px;
+  align-items: center;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.73rem;
+  font-weight: 700;
+  background: var(--bg-linen);
+  color: var(--ink-muted);
+}
+
+.status-pill.is-done {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.status-pill.is-warn {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.status-pill.is-danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.status-pill.is-info {
+  background: var(--info-bg);
+  color: var(--info);
+}
+
+/* Break Countdown Card */
+.break-card {
+  background: var(--warning-bg);
+  border: 1.5px solid var(--warning-border);
+  color: var(--warning);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  text-align: center;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-card);
+}
+
+.break-card.overtime {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+.break-card__label {
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.break-card__timer {
+  font-size: 2.15rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  margin: 4px 0;
+  letter-spacing: 0.5px;
+}
+
+.break-card__sub {
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.break-progress-track {
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: rgba(0, 0, 0, 0.10);
+  margin: 10px 0 8px;
+  overflow: hidden;
+}
+
+.break-progress-fill {
+  height: 100%;
+  width: 100%;
+  background: currentColor;
+  border-radius: var(--radius-pill);
+  transition: width 350ms linear;
+}
+
+/* Action Buttons */
+.actions-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.action-btn {
+  appearance: none;
+  border: none;
+  border-radius: 13px;
+  padding: 16px 12px;
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: transform 100ms ease, opacity 150ms ease, filter 150ms ease;
+}
+
+.action-btn small {
+  font-size: 0.69rem;
+  font-weight: 500;
+  opacity: 0.88;
+}
+
+.action-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.action-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+.btn-full {
+  width: 100%;
+}
+
+.btn-in { background: #15803D; }
+.btn-out { background: #C81E1E; }
+.btn-break-start { background: #D97706; }
+.btn-break-end { background: var(--teal-lagoon); }
+.btn-primary { background: var(--teal-deep); }
+.btn-coral { background: var(--accent-coral); }
+
+.status-feedback {
+  margin-top: 12px;
+  min-height: 20px;
+  text-align: center;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+/* Manager Section */
+.manager-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  color: var(--warning);
+  padding: 10px 12px;
+  border-radius: 11px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.summary-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.summary-toolbar input[type="date"] {
+  margin-bottom: 0;
+  padding: 8px 10px;
+  font-size: 0.85rem;
+  width: auto;
+  flex: 1;
+}
+
+.summary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.summary-row {
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  padding: 11px 12px;
+  background: var(--bg-canvas);
+}
+
+.summary-row.row-alert {
+  background: #FEF2F2;
+  border-color: var(--danger-border);
+}
+
+.summary-row.row-adjusted {
+  background: #FFFBEB;
+  border-color: var(--warning-border);
+}
+
+.summary-row.row-present {
+  background: #F0FDF4;
+  border-color: var(--success-border);
+}
+
+.summary-row.row-boat {
+  background: #F0F9FF;
+  border-color: #BAE6FD;
+}
+
+.summary-row__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.summary-row__name {
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.summary-row__team {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.summary-row__metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+
+.summary-row__metrics strong {
+  display: block;
+  color: var(--ink);
+  font-size: 0.79rem;
+}
+
+.summary-row__note {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border-strong);
+  font-size: 0.73rem;
+  color: var(--warning);
+  font-weight: 600;
+}
+
+/* Activity History */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.section-header h2 {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--teal-deep);
+}
+
+.btn-outline {
+  appearance: none;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-strong);
+  color: var(--teal-deep);
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.log-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.log-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border-hairline);
+  font-size: 0.81rem;
+}
+
+.log-item:last-child {
+  border-bottom: none;
+}
+
+.log-item__detail {
+  color: var(--ink-muted);
+  font-size: 0.74rem;
+  margin-top: 2px;
+}
+
+.log-item__time {
+  color: var(--ink-muted);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.action-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: var(--bg-linen);
+  color: var(--teal-deep);
+}
+
+.empty-state {
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+  padding: 6px 0;
+}
+
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <!-- Branded Hero Clock Header -->
+    <header class="hero-header">
+      <div class="hero-top">
+        <div>
+          <div class="brand-eyebrow">Dhiffushi · Maldives</div>
+          <h1 class="brand-title">Ameera Maldives</h1>
+          <p class="brand-sub">Staff Attendance &amp; 1-Hour Break Portal</p>
+        </div>
+        <span id="connectionModePill" class="mode-pill">Demo Mode</span>
+      </div>
+      <div class="clock-row">
+        <div class="clock-time" id="liveClock">--:--:--</div>
+        <div class="clock-date" id="liveDate">Loading Maldives Time...</div>
+      </div>
+    </header>
+
+    <!-- Ameera Wi-Fi Gatekeeper Banner -->
+    <section id="wifiBanner" class="wifi-banner" aria-live="polite">
+      <div class="wifi-banner__left">
+        <span class="wifi-dot" aria-hidden="true"></span>
+        <span id="wifiText">Checking Ameera Wi-Fi connection...</span>
+      </div>
+      <div class="wifi-banner__actions">
+        <button type="button" id="btnSimulateWifi" class="btn-chip hidden" onclick="toggleSimulatedOffsite()">Test Off-Site</button>
+        <button type="button" class="btn-chip" onclick="verifyWifiIP()">Refresh</button>
+      </div>
+    </section>
+
+    <!-- Demo Mode Banner (hidden automatically when APPS_SCRIPT_URL is configured) -->
+    <section id="demoBar" class="demo-bar hidden">
+      <span><strong>Demo Mode:</strong> Logs save locally. Connect Google Apps Script in <code>js/config.js</code> to go live.</span>
+      <button type="button" class="btn-chip" onclick="resetDemoData()">Reset Demo</button>
+    </section>
+
+    <!-- Manager Mode Switcher (Visible ONLY when Ifrat is selected) -->
+    <nav id="managerTabs" class="segmented-tabs hidden" aria-label="Portal Mode">
+      <button type="button" id="tabStaffBtn" class="seg-btn active" onclick="switchTab('staff')">My Attendance</button>
+      <button type="button" id="tabManagerBtn" class="seg-btn" onclick="switchTab('manager')">Manager (Ifrat)</button>
+    </nav>
+
+    <!-- STAFF ATTENDANCE VIEW -->
+    <section id="staffView">
+      <!-- Live 1-Hour Break Countdown Card -->
+      <div id="breakCard" class="break-card hidden" aria-live="polite">
+        <div class="break-card__label" id="breakCardLabel">1-Hour Break Remaining</div>
+        <div class="break-card__timer" id="breakCountdown">60:00</div>
+        <div class="break-progress-track">
+          <div class="break-progress-fill" id="breakProgressFill"></div>
+        </div>
+        <div class="break-card__sub" id="breakSub">Tap &ldquo;End Break&rdquo; before 00:00</div>
+        <div id="demoFastForwardWrap" class="hidden" style="margin-top: 10px;">
+          <button type="button" class="btn-chip" onclick="fastForwardBreakDemo()">Fast-Forward +62m (Test Overtime)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="field-label">1. Select Team</span>
+        <div class="team-toggle" role="group" aria-label="Select Team">
+          <button type="button" id="teamBtnGuesthouse" class="team-option active" onclick="selectTeam('Guesthouse &amp; Restaurant')">
+            Guesthouse &amp; Restaurant
+            <span>06:00 – 22:00 · 1-Hr Break</span>
+          </button>
+          <button type="button" id="teamBtnBoat" class="team-option" onclick="selectTeam('Boat Crew')">
+            Boat Crew
+            <span>Speedboat Schedule · In/Out</span>
+          </button>
+        </div>
+
+        <div id="shiftInfo" class="shift-banner">
+          <strong>Guesthouse &amp; Restaurant:</strong> Shift 06:00 – 22:00 MVT · Once-daily Clock In &amp; Out · 1-Hour Break
+        </div>
+
+        <label class="field-label" for="staffName">2. Select Your Name</label>
+        <select id="staffName" onchange="handleStaffChange()">
+          <option value="">-- Select Your Name --</option>
+        </select>
+
+        <div id="dailyStatusBar" class="daily-status-bar"></div>
+
+        <div class="actions-grid">
+          <button type="button" id="btnIn" class="action-btn btn-in" onclick="logAction('Clock In')" disabled>
+            Clock In
+            <small id="btnInSub">Start shift</small>
+          </button>
+          <button type="button" id="btnOut" class="action-btn btn-out" onclick="logAction('Clock Out')" disabled>
+            Clock Out
+            <small id="btnOutSub">End shift</small>
+          </button>
+          <button type="button" id="btnBreakStart" class="action-btn btn-break-start" onclick="logAction('Start Break')" disabled>
+            Start 1-Hr Break
+            <small>60m countdown</small>
+          </button>
+          <button type="button" id="btnBreakEnd" class="action-btn btn-break-end" onclick="logAction('End Break')" disabled>
+            End Break
+            <small>Return to duty</small>
+          </button>
+        </div>
+
+        <div id="statusMsg" class="status-feedback" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- IFRAT MANAGER VIEW -->
+    <section id="managerView" class="hidden">
+      <!-- PIN Gate -->
+      <div id="managerLockCard" class="card">
+        <div class="manager-header-bar">
+          <span>Manager Access — Ifrat Only</span>
+          <span>PIN Protected</span>
+        </div>
+        <label class="field-label" for="managerPinInput">Enter Manager PIN / Password</label>
+        <input type="password" id="managerPinInput" inputmode="numeric" placeholder="Enter PIN to unlock manager controls" onkeydown="if(event.key==='Enter') unlockManagerTab()" />
+        <button type="button" id="btnUnlockManager" class="action-btn btn-primary btn-full" onclick="unlockManagerTab()">
+          Unlock Manager Controls
+        </button>
+        <div id="lockStatusMsg" class="status-feedback" role="status"></div>
+      </div>
+
+      <!-- Unlocked Manager Panel -->
+      <div id="managerFormCard" class="card hidden">
+        <div class="manager-header-bar">
+          <span>Manager: <strong>Ifrat</strong></span>
+          <button type="button" class="btn-chip" onclick="lockManagerTab()">Lock Panel</button>
+        </div>
+
+        <div class="segmented-tabs" role="tablist">
+          <button type="button" id="mgrSubAmendBtn" class="seg-btn active" onclick="switchManagerSubTab('amend')">Amend Timings</button>
+          <button type="button" id="mgrSubSummaryBtn" class="seg-btn" onclick="switchManagerSubTab('summary')">Daily Summary (17)</button>
+        </div>
+
+        <!-- Sub-Tab 1: Amend Timings (Guesthouse Staff Only) -->
+        <div id="mgrAmendPane">
+          <p style="margin: 0 0 12px; font-size: 0.79rem; color: var(--ink-muted);">
+            Adjustments apply strictly to <strong>Guesthouse &amp; Restaurant</strong> staff (Boat Crew excluded). Every change is recorded with your justification reason.
+          </p>
+
+          <label class="field-label" for="adjStaffName">Guesthouse / Restaurant Staff</label>
+          <select id="adjStaffName"></select>
+
+          <label class="field-label" for="adjDate">Date (MVT)</label>
+          <input type="date" id="adjDate" />
+
+          <label class="field-label" for="adjType">Timing to Adjust</label>
+          <select id="adjType" onchange="updateAdjustInputUI()">
+            <option value="Clock In">Clock In Time (e.g., genuine morning/ferry delay)</option>
+            <option value="Break Duration">Break Duration in Minutes (e.g., genuine overtime break)</option>
+            <option value="Clock Out">Clock Out Time</option>
+          </select>
+
+          <div id="adjTimeWrapper">
+            <label class="field-label" for="adjTimeValue">Adjusted Time (24-Hour MVT)</label>
+            <input type="time" id="adjTimeValue" value="06:00" />
+          </div>
+
+          <div id="adjBreakWrapper" class="hidden">
+            <label class="field-label" for="adjBreakMinutes">Approved Break Duration (Minutes)</label>
+            <input type="number" id="adjBreakMinutes" min="0" max="240" value="60" placeholder="e.g., 60" />
+          </div>
+
+          <label class="field-label" for="adjReason">Justification Reason (Required)</label>
+          <textarea id="adjReason" placeholder="Explain genuine delay or break overtime (e.g., Late guest check-in, restaurant rush)..."></textarea>
+
+          <button type="button" id="btnSubmitAdjust" class="action-btn btn-coral btn-full" onclick="submitManagerAdjustment()">
+            Save Timing Adjustment
+          </button>
+          <div id="adjStatusMsg" class="status-feedback" role="status"></div>
+        </div>
+
+        <!-- Sub-Tab 2: Daily Summary (All 17 Staff) -->
+        <div id="mgrSummaryPane" class="hidden">
+          <div class="summary-toolbar">
+            <input type="date" id="summaryDateInput" />
+            <button type="button" class="btn-outline" onclick="loadDailySummary()">Refresh</button>
+          </div>
+          <div id="summaryList" class="summary-list">
+            <div class="empty-state">Loading daily summary...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Device Activity History -->
+    <section class="card">
+      <div class="section-header">
+        <h2>Device Activity History</h2>
+        <button type="button" class="btn-outline" onclick="exportCSV()">Export CSV</button>
+      </div>
+      <ul class="log-list" id="logList">
+        <li class="empty-state">No attendance logs recorded on this device yet.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+/**
+ * Ameera Maldives — Staff Attendance & Break Portal Configuration
+ *
+ * 1. To connect to your Google Sheet backend, deploy `apps-script/Code.gs` as a
+ *    Web App and paste the resulting `/exec` URL into `APPS_SCRIPT_URL` below.
+ *    Leave it empty ("") to run in local interactive Demo Mode.
+ *
+ * 2. When connected to Google Apps Script, live Wi-Fi IP restrictions and the
+ *    Manager PIN are read dynamically from the `Settings` tab in your Google Sheet
+ *    so you never need to edit or redeploy code when Ameera's router IP changes.
+ */
+window.AMEERA_CONFIG = {
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzjt8cSn6mvs2OVzwu5fhZQs3r2EBDl88FXpXIzxBn3FMdTIiiIBYJPZB2lV5UJUnL2uA/exec",
+  ALLOWED_IPS: ["ALLOW_ALL_FOR_TESTING"],
+  BREAK_LIMIT_SECONDS: 3600,
+  DEMO_MANAGER_PIN: "1234",
+  SHIFT_START: "06:00",
+  SHIFT_END: "22:00",
+  LATE_GRACE_MINS: 5,
+  ROSTER: {
+    "Guesthouse & Restaurant": [
+      "Ifrat",
+      "Parveyz",
+      "Ibrahim",
+      "Sogir",
+      "Suhail",
+      "Juwel",
+      "Rehan",
+      "Saddham",
+      "Asmita",
+      "Rakhi",
+      "Sonya",
+      "Chasum"
+    ],
+    "Boat Crew": [
+      "Robbie",
+      "Areef",
+      "Mohamed",
+      "Mimrah",
+      "Zauf"
+    ]
+  }
+};
+
+
+/**
+ * Ameera Maldives — Staff Attendance & 1-Hour Break Portal
+ * Client application supporting:
+ *   1. Google Apps Script embedded `google.script.run`
+ *   2. Static hosting (Netlify / GitHub Pages / Name.com) -> Apps Script `doPost`
+ *   3. Interactive Local Demo Mode (when APPS_SCRIPT_URL is empty)
+ */
+(function () {
+  "use strict";
+
+  const CFG = window.AMEERA_CONFIG || {};
+  const ROSTER = CFG.ROSTER || {
+    "Guesthouse & Restaurant": [],
+    "Boat Crew": []
+  };
+
+  const STORAGE = {
+    TEAM: "ameera_staff_team",
+    NAME: "ameera_staff_name",
+    LOGS: "ameera_attendance_logs",
+    DEMO_DAY_PREFIX: "ameera_demo_day_"
+  };
+
+  const memoryStore = new Map();
+  const safeStorage = {
+    getItem(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (_) {
+        return memoryStore.has(key) ? memoryStore.get(key) : null;
+      }
+    },
+    setItem(key, val) {
+      try {
+        window.localStorage.setItem(key, String(val));
+      } catch (_) {
+        memoryStore.set(key, String(val));
+      }
+    },
+    removeItem(key) {
+      try {
+        window.localStorage.removeItem(key);
+      } catch (_) {
+        memoryStore.delete(key);
+      }
+    },
+    keys() {
+      try {
+        return Object.keys(window.localStorage);
+      } catch (_) {
+        return Array.from(memoryStore.keys());
+      }
+    }
+  };
+
+  const state = {
+    team: "Guesthouse & Restaurant",
+    staffName: "",
+    currentIP: null,
+    isWifiAuthorized: false,
+    simulateOffsite: false,
+    serverAllowedIps: null,
+    isManagerUnlocked: false,
+    managerPinInMemory: "",
+    breakInterval: null,
+    staffDailyStatus: { clockedIn: false, clockedOut: false, onBreak: false, breakStartMs: null }
+  };
+
+  function isAppsScriptEmbedded() {
+    return typeof google !== "undefined" && google.script && google.script.run;
+  }
+
+  function isLiveMode() {
+    return isAppsScriptEmbedded() || Boolean((CFG.APPS_SCRIPT_URL || "").trim());
+  }
+
+  function getMvtDateKey(dateObj) {
+    const d = dateObj || new Date();
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Indian/Maldives",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).formatToParts(d);
+    const y = parts.find(p => p.type === "year").value;
+    const m = parts.find(p => p.type === "month").value;
+    const day = parts.find(p => p.type === "day").value;
+    return `${y}-${m}-${day}`;
+  }
+
+  function getMvtTimeString(dateObj) {
+    return (dateObj || new Date()).toLocaleTimeString("en-GB", {
+      timeZone: "Indian/Maldives",
+      hour12: false
+    });
+  }
+
+  function getBreakStorageKey(staffName, dateKey) {
+    const d = dateKey || getMvtDateKey();
+    return `ameera_break_${d}_${staffName}`;
+  }
+
+  function getDailyRecordStorageKey(staffName, team, dateKey) {
+    const d = dateKey || getMvtDateKey();
+    return `ameera_daily_${d}_${team}_${staffName}`;
+  }
+
+  function getLocalDailyRecord(staffName, team) {
+    if (!staffName) return { clockedIn: false, clockedOut: false };
+    try {
+      return JSON.parse(
+        safeStorage.getItem(getDailyRecordStorageKey(staffName, team)) ||
+          '{"clockedIn":false,"clockedOut":false}'
+      );
+    } catch (_) {
+      return { clockedIn: false, clockedOut: false };
+    }
+  }
+
+  function setLocalDailyRecord(staffName, team, patch) {
+    if (!staffName) return;
+    const current = getLocalDailyRecord(staffName, team);
+    safeStorage.setItem(
+      getDailyRecordStorageKey(staffName, team),
+      JSON.stringify({ ...current, ...patch })
+    );
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function updateClock() {
+    const now = new Date();
+    const clockEl = document.getElementById("liveClock");
+    const dateEl = document.getElementById("liveDate");
+    if (clockEl) {
+      clockEl.textContent = `${getMvtTimeString(now)} MVT`;
+    }
+    if (dateEl) {
+      dateEl.textContent = now.toLocaleDateString("en-US", {
+        timeZone: "Indian/Maldives",
+        weekday: "long",
+        year: "numeric",
+        month: "short",
+        day: "numeric"
+      });
+    }
+  }
+
+  function callBackend(payload) {
+    return new Promise((resolve, reject) => {
+      if (isAppsScriptEmbedded()) {
+        google.script.run
+          .withSuccessHandler(resolve)
+          .withFailureHandler(reject)
+          .processAppRequest(payload);
+        return;
+      }
+
+      const url = (CFG.APPS_SCRIPT_URL || "").trim();
+      if (!url) {
+        resolve(handleDemoBackend(payload));
+        return;
+      }
+
+      fetch(url, {
+        method: "POST",
+        credentials: "omit",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      })
+        .then(res => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
+        .then(resolve)
+        .catch(reject);
+    });
+  }
+
+  /* ========================================================================
+     Local Demo Backend (mirrors Code.gs behavior when APPS_SCRIPT_URL is "")
+     ======================================================================== */
+  function getDemoDayLogKey(dateStr) {
+    return `${STORAGE.DEMO_DAY_PREFIX}${dateStr}`;
+  }
+
+  function getDemoDayLogs(dateStr) {
+    try {
+      return JSON.parse(safeStorage.getItem(getDemoDayLogKey(dateStr)) || "[]");
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveDemoDayLogs(dateStr, logs) {
+    safeStorage.setItem(getDemoDayLogKey(dateStr), JSON.stringify(logs));
+  }
+
+  function handleDemoBackend(payload) {
+    const mvtDate = getMvtDateKey();
+    const mvtTime = getMvtTimeString();
+    const [actH, actM] = mvtTime.split(":").map(Number);
+    const totalMins = actH * 60 + actM;
+
+    if (payload.action === "Get Config") {
+      return {
+        status: "success",
+        allowedIps: CFG.ALLOWED_IPS || ["ALLOW_ALL_FOR_TESTING"],
+        mvtDate
+      };
+    }
+
+    if (payload.action === "Get Staff Status") {
+      const staff = payload.staffName;
+      const team = payload.team;
+      const rec = getLocalDailyRecord(staff, team);
+      const activeStart = safeStorage.getItem(getBreakStorageKey(staff, mvtDate));
+      return {
+        status: "success",
+        clockedIn: Boolean(rec.clockedIn),
+        clockedOut: Boolean(rec.clockedOut),
+        onBreak: Boolean(activeStart),
+        breakStartMs: activeStart ? Number(activeStart) : null
+      };
+    }
+
+    if (payload.action === "Verify Manager Pin") {
+      const ok = String(payload.managerPassword || "") === String(CFG.DEMO_MANAGER_PIN || "1234");
+      return ok
+        ? { status: "success" }
+        : { status: "error", message: "Incorrect Manager PIN." };
+    }
+
+    if (payload.action === "Get Daily Summary") {
+      const targetDate = payload.targetDate || mvtDate;
+      return {
+        status: "success",
+        targetDate,
+        rows: buildDemoSummaryRows(targetDate)
+      };
+    }
+
+    if (payload.action === "Manager Adjust") {
+      if (String(payload.managerName || "") !== "Ifrat") {
+        return { status: "error", message: "Unauthorized: Only Ifrat can adjust timings." };
+      }
+      if (String(payload.managerPassword || "") !== String(CFG.DEMO_MANAGER_PIN || "1234")) {
+        return { status: "error", message: "Incorrect Manager PIN." };
+      }
+      const targetStaff = String(payload.targetStaff || "").trim();
+      const targetDate = String(payload.targetDate || mvtDate).trim();
+      const adjustType = String(payload.adjustType || "").trim();
+      const newValue = String(payload.newValue || "").trim();
+      const reason = String(payload.reason || "").trim();
+
+      if (!ROSTER["Guesthouse & Restaurant"].includes(targetStaff)) {
+        return { status: "error", message: "Adjustments are only allowed for Guesthouse & Restaurant staff." };
+      }
+      if (!targetDate || !adjustType || !newValue || !reason) {
+        return { status: "error", message: "All fields and a justification reason are required." };
+      }
+
+      let shiftStatus = "-";
+      let breakMins = "-";
+      if (adjustType === "Clock In") {
+        const [h, m] = newValue.split(":").map(Number);
+        const diff = h * 60 + m - 6 * 60;
+        shiftStatus = diff > (CFG.LATE_GRACE_MINS || 5)
+          ? `LATE (+${diff} min) [Adjusted]`
+          : "On Time [Adjusted]";
+      } else if (adjustType === "Break Duration") {
+        const mins = Number(newValue);
+        breakMins = mins;
+        shiftStatus = mins > 60
+          ? `OVER LIMIT (+${mins - 60} min) [Adjusted]`
+          : "OK (Within 60m) [Adjusted]";
+      } else if (adjustType === "Clock Out") {
+        const [h, m] = newValue.split(":").map(Number);
+        const endDiff = h * 60 + m - 22 * 60;
+        if (endDiff < -5) shiftStatus = `Early Out (${Math.abs(endDiff)}m early) [Adjusted]`;
+        else if (endDiff > 15) shiftStatus = `Overtime (+${endDiff}m) [Adjusted]`;
+        else shiftStatus = "Completed (22:00) [Adjusted]";
+      }
+
+      const dayLogs = getDemoDayLogs(targetDate);
+      dayLogs.push({
+        time: mvtTime,
+        staffName: targetStaff,
+        team: "Guesthouse & Restaurant",
+        action: `Manager Adjust (${adjustType})`,
+        shiftStatus,
+        breakMins,
+        adjustmentNote: `Timings Adjusted (${adjustType} -> ${newValue}) by Ifrat | Reason: ${reason}`
+      });
+      saveDemoDayLogs(targetDate, dayLogs);
+
+      return {
+        status: "success",
+        timestamp: mvtTime,
+        message: `Timings adjusted for ${targetStaff} (${targetDate}).`
+      };
+    }
+
+    // Standard staff action in Demo Mode
+    const { staffName, team, action, breakDurationSeconds } = payload;
+    const dayLogs = getDemoDayLogs(mvtDate);
+
+    if (team === "Guesthouse & Restaurant" && (action === "Clock In" || action === "Clock Out")) {
+      const already = dayLogs.some(
+        l => l.staffName === staffName && l.team === team && l.action === action
+      );
+      if (already) {
+        return {
+          status: "error",
+          code: "ALREADY_LOGGED_TODAY",
+          message: `${staffName} has already logged ${action} today (${mvtDate}).`
+        };
+      }
+    }
+
+    let shiftStatus = "-";
+    let breakAlert = "-";
+    let breakMins = "-";
+
+    if (team === "Guesthouse & Restaurant") {
+      if (action === "Clock In") {
+        const diff = totalMins - 6 * 60;
+        if (diff > 5) shiftStatus = `LATE (+${diff} min)`;
+        else if (diff >= 0) shiftStatus = "On Time";
+        else shiftStatus = `Early (${Math.abs(diff)} min)`;
+      } else if (action === "Start Break") {
+        breakAlert = "Active (60m limit)";
+      } else if (action === "End Break") {
+        const mins = Math.round((Number(breakDurationSeconds) || 0) / 60);
+        breakMins = mins;
+        breakAlert = mins > 60 ? `OVER LIMIT (+${mins - 60} min)` : "OK (Within 60m)";
+      } else if (action === "Clock Out") {
+        if (breakDurationSeconds !== null && breakDurationSeconds !== undefined) {
+          const bMins = Math.round(Number(breakDurationSeconds) / 60);
+          dayLogs.push({
+            time: mvtTime,
+            staffName,
+            team,
+            action: "End Break (Auto)",
+            shiftStatus: "-",
+            breakMins: bMins,
+            adjustmentNote: "-"
+          });
+          breakAlert = bMins > 60
+            ? `AUTO-CLOSED AT CLOCK OUT (+${bMins - 60} min over)`
+            : "AUTO-CLOSED AT CLOCK OUT (Within 60m)";
+        }
+        const endDiff = totalMins - 22 * 60;
+        if (endDiff < -5) shiftStatus = `Early Out (${Math.abs(endDiff)}m early)`;
+        else if (endDiff > 15) shiftStatus = `Overtime (+${endDiff}m)`;
+        else shiftStatus = "Completed (22:00)";
+      }
+    } else {
+      shiftStatus = "Schedule-Based";
+    }
+
+    dayLogs.push({
+      time: mvtTime,
+      staffName,
+      team,
+      action,
+      shiftStatus,
+      breakMins,
+      adjustmentNote: "-"
+    });
+    saveDemoDayLogs(mvtDate, dayLogs);
+
+    return {
+      status: "success",
+      timestamp: mvtTime,
+      shiftStatus,
+      breakAlert
+    };
+  }
+
+  function buildDemoSummaryRows(targetDate) {
+    const dayLogs = getDemoDayLogs(targetDate);
+    const todayMvt = getMvtDateKey();
+    const nowMs = Date.now();
+    const rows = [];
+
+    Object.keys(ROSTER).forEach(team => {
+      ROSTER[team].forEach(staffName => {
+        const pLogs = dayLogs.filter(l => l.staffName === staffName && l.team === team);
+        const inLogs = pLogs.filter(l => l.action === "Clock In");
+        const outLogs = pLogs.filter(l => l.action === "Clock Out");
+        const startBreakLogs = pLogs.filter(l => l.action === "Start Break");
+        const endBreakLogs = pLogs.filter(
+          l => l.action === "End Break" || l.action === "End Break (Auto)"
+        );
+        const adjIn = pLogs.filter(l => l.action === "Manager Adjust (Clock In)");
+        const adjBreak = pLogs.filter(l => l.action === "Manager Adjust (Break Duration)");
+        const adjOut = pLogs.filter(l => l.action === "Manager Adjust (Clock Out)");
+        const allAdj = pLogs.filter(l => l.action.startsWith("Manager Adjust"));
+
+        let status = "-";
+        let clockIn = "-";
+        let arrivalStatus = "-";
+        let breakMins = "-";
+        let excess = "-";
+        let clockOut = "-";
+        let outStatus = "-";
+        let managerNote = allAdj.length ? allAdj.map(a => a.adjustmentNote).join(" ; ") : "-";
+        let hasAlert = false;
+        let isPresent = false;
+        let isAdjusted = allAdj.length > 0;
+
+        if (team === "Guesthouse & Restaurant") {
+          if (adjIn.length) {
+            const latest = adjIn[adjIn.length - 1];
+            const m = latest.adjustmentNote.match(/->\s*([0-9:]+)/);
+            clockIn = m ? `${m[1]} (Adj)` : latest.time;
+            arrivalStatus = latest.shiftStatus;
+            isPresent = true;
+            if (arrivalStatus.startsWith("LATE")) hasAlert = true;
+          } else if (inLogs.length) {
+            clockIn = inLogs[0].time;
+            arrivalStatus = inLogs[0].shiftStatus;
+            isPresent = true;
+            if (arrivalStatus.startsWith("LATE")) hasAlert = true;
+          }
+
+          if (adjOut.length) {
+            const latest = adjOut[adjOut.length - 1];
+            const m = latest.adjustmentNote.match(/->\s*([0-9:]+)/);
+            clockOut = m ? `${m[1]} (Adj)` : latest.time;
+            outStatus = latest.shiftStatus;
+          } else if (outLogs.length) {
+            clockOut = outLogs[outLogs.length - 1].time;
+            outStatus = outLogs[outLogs.length - 1].shiftStatus;
+          }
+
+          const liveStart = targetDate === todayMvt
+            ? Number(safeStorage.getItem(getBreakStorageKey(staffName, targetDate)) || 0)
+            : 0;
+
+          if (adjBreak.length) {
+            const b = Number(adjBreak[adjBreak.length - 1].breakMins) || 0;
+            breakMins = `${b} min (Adj)`;
+            if (b > 60) {
+              excess = `+${b - 60}m OVER`;
+              hasAlert = true;
+            } else {
+              excess = "0m (Adjusted)";
+            }
+          } else if (endBreakLogs.length) {
+            const b = Number(endBreakLogs[endBreakLogs.length - 1].breakMins) || 0;
+            breakMins = `${b} min`;
+            if (b > 60) {
+              excess = `+${b - 60}m OVER`;
+              hasAlert = true;
+            } else {
+              excess = "0m (OK)";
+            }
+          } else if (liveStart) {
+            const liveMins = Math.max(0, Math.floor((nowMs - liveStart) / 60000));
+            breakMins = `${liveMins} min (Live)`;
+            if (liveMins > 60) {
+              excess = `+${liveMins - 60}m OVERDUE`;
+              hasAlert = true;
+            } else {
+              excess = `${60 - liveMins}m left`;
+            }
+          } else if (startBreakLogs.length) {
+            excess = "Missing End Tap";
+            hasAlert = true;
+          }
+
+          if (!isPresent && !outLogs.length && !adjOut.length) {
+            status = "Absent / Not Yet In";
+          } else if (outLogs.length || adjOut.length) {
+            status = isAdjusted ? "Completed (Adjusted)" : "Completed Shift";
+          } else if (liveStart) {
+            const liveMins = Math.floor((nowMs - liveStart) / 60000);
+            status = liveMins > 60 ? "OVERDUE BREAK" : "On Break";
+          } else {
+            status = isAdjusted ? "On Duty (Adjusted)" : "On Duty";
+          }
+        } else {
+          if (inLogs.length) {
+            clockIn = inLogs.map(l => l.time).join(", ");
+            arrivalStatus = inLogs.length > 1 ? `${inLogs.length} trips` : "Schedule-Based";
+            isPresent = true;
+          }
+          if (outLogs.length) {
+            clockOut = outLogs.map(l => l.time).join(", ");
+            outStatus = "Logged Out";
+          }
+          breakMins = "N/A";
+          excess = "N/A";
+          if (!inLogs.length && !outLogs.length) status = "No Trips Logged";
+          else if (inLogs.length > outLogs.length) status = "On Trip / Active";
+          else status = "Trip Completed";
+        }
+
+        rows.push({
+          staffName,
+          team,
+          status,
+          clockIn,
+          arrivalStatus,
+          breakMins,
+          excess,
+          clockOut,
+          outStatus,
+          managerNote,
+          hasAlert,
+          isPresent,
+          isAdjusted
+        });
+      });
+    });
+
+    return rows;
+  }
+
+  /* ========================================================================
+     Wi-Fi IP Verification
+     ======================================================================== */
+  async function fetchPublicIP() {
+    const endpoints = [
+      { url: "https://api.ipify.org?format=json", parse: d => d.ip },
+      { url: "https://api64.ipify.org?format=json", parse: d => d.ip },
+      { url: "https://ipwho.is/", parse: d => d.ip }
+    ];
+    for (const ep of endpoints) {
+      try {
+        const res = await fetch(ep.url, { cache: "no-store" });
+        if (!res.ok) continue;
+        const data = await res.json();
+        const ip = ep.parse(data);
+        if (ip) return ip;
+      } catch (_) {
+        // try next provider
+      }
+    }
+    return null;
+  }
+
+  async function verifyWifiIP() {
+    const banner = document.getElementById("wifiBanner");
+    const text = document.getElementById("wifiText");
+    banner.className = "wifi-banner";
+    text.textContent = "Verifying Ameera Maldives Wi-Fi...";
+    setActionButtonsEnabled(false);
+
+    if (state.simulateOffsite) {
+      state.currentIP = "198.51.100.42 (Simulated 4G)";
+      state.isWifiAuthorized = false;
+      banner.className = "wifi-banner wifi-blocked";
+      text.textContent = `Blocked (${state.currentIP}) — Connect to Ameera Wi-Fi only`;
+      updateButtonStates();
+      return;
+    }
+
+    if (isLiveMode()) {
+      try {
+        const cfgResp = await callBackend({ action: "Get Config" });
+        if (cfgResp && Array.isArray(cfgResp.allowedIps)) {
+          state.serverAllowedIps = cfgResp.allowedIps;
+        }
+      } catch (_) {
+        // Fallback to local config if Get Config unavailable
+      }
+    }
+
+    const allowedList = state.serverAllowedIps || CFG.ALLOWED_IPS || ["ALLOW_ALL_FOR_TESTING"];
+    const allowAll = allowedList.includes("ALLOW_ALL_FOR_TESTING");
+
+    const detectedIp = await fetchPublicIP();
+    if (!detectedIp && !allowAll) {
+      state.isWifiAuthorized = false;
+      banner.className = "wifi-banner wifi-blocked";
+      text.textContent = "Cannot verify Wi-Fi IP — Check connection and tap Refresh";
+      updateButtonStates();
+      return;
+    }
+
+    state.currentIP = detectedIp || "LOCAL_TEST_CLIENT";
+    const allowed = allowAll || allowedList.includes(state.currentIP);
+
+    if (allowed) {
+      state.isWifiAuthorized = true;
+      banner.className = "wifi-banner wifi-ok";
+      text.textContent = allowAll
+        ? `Wi-Fi Check Ready (${state.currentIP} · Testing Mode)`
+        : `Connected to Ameera Wi-Fi (${state.currentIP})`;
+    } else {
+      state.isWifiAuthorized = false;
+      banner.className = "wifi-banner wifi-blocked";
+      text.textContent = `Blocked (${state.currentIP}) — Connect to Ameera Wi-Fi only`;
+    }
+
+    updateButtonStates();
+  }
+
+  function toggleSimulatedOffsite() {
+    state.simulateOffsite = !state.simulateOffsite;
+    const btn = document.getElementById("btnSimulateWifi");
+    if (btn) {
+      btn.textContent = state.simulateOffsite ? "Restore Wi-Fi" : "Test Off-Site";
+    }
+    verifyWifiIP();
+  }
+
+  /* ========================================================================
+     Team, Roster, Per-Staff Break Timer & Button States
+     ======================================================================== */
+  function selectTeam(teamName, preserveSavedStaff) {
+    state.team = teamName;
+    safeStorage.setItem(STORAGE.TEAM, teamName);
+
+    const isBoat = teamName === "Boat Crew";
+    document.getElementById("teamBtnGuesthouse").classList.toggle("active", !isBoat);
+    document.getElementById("teamBtnBoat").classList.toggle("active", isBoat);
+
+    const shiftInfo = document.getElementById("shiftInfo");
+    const btnBreakStart = document.getElementById("btnBreakStart");
+    const btnBreakEnd = document.getElementById("btnBreakEnd");
+
+    if (isBoat) {
+      shiftInfo.innerHTML =
+        "<strong>Boat Crew:</strong> Duty depends on speedboat schedule &bull; Log In &amp; Out per trip (no fixed shift or break tracking).";
+      btnBreakStart.classList.add("hidden");
+      btnBreakEnd.classList.add("hidden");
+      document.getElementById("btnInSub").textContent = "Depart / Trip In";
+      document.getElementById("btnOutSub").textContent = "Trip Complete";
+    } else {
+      shiftInfo.innerHTML =
+        "<strong>Guesthouse &amp; Restaurant:</strong> Shift 06:00 &ndash; 22:00 MVT &bull; Once-daily Clock In &amp; Out &bull; 1-Hour Break.";
+      btnBreakStart.classList.remove("hidden");
+      btnBreakEnd.classList.remove("hidden");
+      document.getElementById("btnInSub").textContent = "Once daily (06:00)";
+      document.getElementById("btnOutSub").textContent = "Once daily (22:00)";
+    }
+
+    populateStaffDropdown(teamName, preserveSavedStaff ? safeStorage.getItem(STORAGE.NAME) : "");
+    handleStaffChange();
+  }
+
+  function populateStaffDropdown(team, selectedName) {
+    const staffSelect = document.getElementById("staffName");
+    const names = ROSTER[team] || [];
+    staffSelect.innerHTML =
+      `<option value="">-- Select Your Name --</option>` +
+      names.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join("");
+
+    if (selectedName && names.includes(selectedName)) {
+      staffSelect.value = selectedName;
+    } else {
+      staffSelect.value = "";
+    }
+  }
+
+  async function handleStaffChange() {
+    const staffName = document.getElementById("staffName").value;
+    state.staffName = staffName;
+    safeStorage.setItem(STORAGE.NAME, staffName);
+    document.getElementById("statusMsg").textContent = "";
+
+    checkManagerVisibility();
+    syncBreakTimerForCurrentStaff();
+
+    if (staffName) {
+      const mvtDate = getMvtDateKey();
+      const localRec = getLocalDailyRecord(staffName, state.team);
+      const localBreakStart = Number(
+        safeStorage.getItem(getBreakStorageKey(staffName, mvtDate)) || 0
+      );
+      state.staffDailyStatus = {
+        clockedIn: Boolean(localRec.clockedIn),
+        clockedOut: Boolean(localRec.clockedOut),
+        onBreak: Boolean(localBreakStart),
+        breakStartMs: localBreakStart || null
+      };
+      updateButtonStates();
+
+      try {
+        const resp = await callBackend({
+          action: "Get Staff Status",
+          staffName,
+          team: state.team
+        });
+        if (resp && resp.status === "success") {
+          state.staffDailyStatus = {
+            clockedIn: Boolean(resp.clockedIn),
+            clockedOut: Boolean(resp.clockedOut),
+            onBreak: Boolean(resp.onBreak),
+            breakStartMs: resp.breakStartMs || null
+          };
+          if (state.team === "Guesthouse & Restaurant") {
+            setLocalDailyRecord(staffName, state.team, {
+              clockedIn: state.staffDailyStatus.clockedIn,
+              clockedOut: state.staffDailyStatus.clockedOut
+            });
+            if (resp.onBreak && resp.breakStartMs) {
+              safeStorage.setItem(
+                getBreakStorageKey(staffName, mvtDate),
+                String(resp.breakStartMs)
+              );
+            } else if (!resp.onBreak) {
+              safeStorage.removeItem(getBreakStorageKey(staffName, mvtDate));
+            }
+            syncBreakTimerForCurrentStaff();
+          }
+          updateButtonStates();
+        }
+      } catch (_) {
+        // Keep local state if status fetch fails
+      }
+    } else {
+      state.staffDailyStatus = {
+        clockedIn: false,
+        clockedOut: false,
+        onBreak: false,
+        breakStartMs: null
+      };
+      updateButtonStates();
+    }
+  }
+
+  function syncBreakTimerForCurrentStaff() {
+    stopBreakTimerUI();
+    if (state.team !== "Guesthouse & Restaurant" || !state.staffName) return;
+
+    const activeStartMs = Number(
+      safeStorage.getItem(getBreakStorageKey(state.staffName, getMvtDateKey())) || 0
+    );
+    if (activeStartMs > 0) {
+      startBreakTimerUI(activeStartMs);
+    }
+  }
+
+  function startBreakTimerUI(startMs) {
+    if (state.team === "Boat Crew" || !state.staffName) return;
+    const card = document.getElementById("breakCard");
+    const labelEl = document.getElementById("breakCardLabel");
+    const countdownEl = document.getElementById("breakCountdown");
+    const subEl = document.getElementById("breakSub");
+    const fillEl = document.getElementById("breakProgressFill");
+    const ffWrap = document.getElementById("demoFastForwardWrap");
+
+    card.classList.remove("hidden");
+    ffWrap.classList.toggle("hidden", isLiveMode());
+
+    const limitSec = CFG.BREAK_LIMIT_SECONDS || 3600;
+
+    function renderTick() {
+      const elapsedSec = Math.max(0, Math.floor((Date.now() - startMs) / 1000));
+      const remaining = limitSec - elapsedSec;
+
+      if (remaining >= 0) {
+        card.classList.remove("overtime");
+        labelEl.textContent = `${state.staffName} — 1-Hour Break Remaining`;
+        const mm = String(Math.floor(remaining / 60)).padStart(2, "0");
+        const ss = String(remaining % 60).padStart(2, "0");
+        countdownEl.textContent = `${mm}:${ss}`;
+        const pct = Math.max(0, Math.min(100, (remaining / limitSec) * 100));
+        fillEl.style.width = `${pct}%`;
+        subEl.textContent = 'Tap "End Break" before timer reaches 00:00';
+      } else {
+        card.classList.add("overtime");
+        labelEl.textContent = `${state.staffName} — Break Limit Exceeded!`;
+        const overSec = Math.abs(remaining);
+        const mm = String(Math.floor(overSec / 60)).padStart(2, "0");
+        const ss = String(overSec % 60).padStart(2, "0");
+        countdownEl.textContent = `+${mm}:${ss} OVER`;
+        fillEl.style.width = "100%";
+        subEl.textContent = "Excess minutes are automatically recorded to Google Sheets.";
+      }
+    }
+
+    if (state.breakInterval) clearInterval(state.breakInterval);
+    renderTick();
+    state.breakInterval = setInterval(renderTick, 1000);
+  }
+
+  function stopBreakTimerUI() {
+    if (state.breakInterval) {
+      clearInterval(state.breakInterval);
+      state.breakInterval = null;
+    }
+    const card = document.getElementById("breakCard");
+    if (card) card.classList.add("hidden");
+  }
+
+  function fastForwardBreakDemo() {
+    if (isLiveMode() || !state.staffName) return;
+    const key = getBreakStorageKey(state.staffName, getMvtDateKey());
+    const sixtyTwoMinsAgo = Date.now() - 62 * 60 * 1000 - 15 * 1000;
+    safeStorage.setItem(key, String(sixtyTwoMinsAgo));
+    startBreakTimerUI(sixtyTwoMinsAgo);
+  }
+
+  function setActionButtonsEnabled(enabled) {
+    ["btnIn", "btnOut", "btnBreakStart", "btnBreakEnd"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.disabled = !enabled;
+    });
+  }
+
+  function updateButtonStates() {
+    const statusBar = document.getElementById("dailyStatusBar");
+    const staffName = state.staffName;
+    const team = state.team;
+
+    if (!state.isWifiAuthorized) {
+      setActionButtonsEnabled(false);
+      statusBar.innerHTML = `<span class="status-pill is-danger">Connect to Ameera Wi-Fi to unlock</span>`;
+      return;
+    }
+
+    if (!staffName) {
+      setActionButtonsEnabled(false);
+      statusBar.innerHTML = `<span class="status-pill">Select your name above to begin</span>`;
+      return;
+    }
+
+    if (team === "Boat Crew") {
+      document.getElementById("btnIn").disabled = false;
+      document.getElementById("btnOut").disabled = false;
+      statusBar.innerHTML = `<span class="status-pill is-info">Boat Crew: Schedule-based In / Out active</span>`;
+      return;
+    }
+
+    const mvtDate = getMvtDateKey();
+    const rec = state.staffDailyStatus;
+    const onBreak = Boolean(safeStorage.getItem(getBreakStorageKey(staffName, mvtDate)));
+
+    const pills = [];
+    pills.push(
+      rec.clockedIn
+        ? `<span class="status-pill is-done">Clock In: Done today</span>`
+        : `<span class="status-pill">Clock In: Available</span>`
+    );
+    if (onBreak) {
+      pills.push(`<span class="status-pill is-warn">On Break</span>`);
+    }
+    pills.push(
+      rec.clockedOut
+        ? `<span class="status-pill is-done">Clock Out: Done today</span>`
+        : `<span class="status-pill">Clock Out: Available</span>`
+    );
+    statusBar.innerHTML = pills.join("");
+
+    document.getElementById("btnIn").disabled = onBreak || rec.clockedIn;
+    document.getElementById("btnOut").disabled = rec.clockedOut;
+    document.getElementById("btnBreakStart").disabled = onBreak || rec.clockedOut;
+    document.getElementById("btnBreakEnd").disabled = !onBreak;
+  }
+
+  /* ========================================================================
+     Logging Attendance & Break Actions
+     ======================================================================== */
+  async function logAction(action) {
+    const staffName = state.staffName;
+    const team = state.team;
+    const statusMsg = document.getElementById("statusMsg");
+
+    if (!staffName) {
+      statusMsg.style.color = "var(--danger)";
+      statusMsg.textContent = "Please select your name first.";
+      return;
+    }
+
+    const mvtDate = getMvtDateKey();
+    const rec = state.staffDailyStatus;
+    if (team === "Guesthouse & Restaurant") {
+      if (action === "Clock In" && rec.clockedIn) {
+        statusMsg.style.color = "var(--danger)";
+        statusMsg.textContent = `${staffName} has already clocked in today.`;
+        return;
+      }
+      if (action === "Clock Out" && rec.clockedOut) {
+        statusMsg.style.color = "var(--danger)";
+        statusMsg.textContent = `${staffName} has already clocked out today.`;
+        return;
+      }
+    }
+
+    await verifyWifiIP();
+    if (!state.isWifiAuthorized) return;
+
+    const breakKey = getBreakStorageKey(staffName, mvtDate);
+    let breakDurationSeconds = null;
+
+    if (action === "Start Break") {
+      const nowMs = Date.now();
+      safeStorage.setItem(breakKey, String(nowMs));
+      state.staffDailyStatus.onBreak = true;
+      state.staffDailyStatus.breakStartMs = nowMs;
+      startBreakTimerUI(nowMs);
+    } else if (action === "End Break") {
+      const startMs = Number(safeStorage.getItem(breakKey) || 0);
+      if (startMs) breakDurationSeconds = Math.max(0, Math.floor((Date.now() - startMs) / 1000));
+      safeStorage.removeItem(breakKey);
+      state.staffDailyStatus.onBreak = false;
+      state.staffDailyStatus.breakStartMs = null;
+      stopBreakTimerUI();
+    } else if (action === "Clock Out" && team === "Guesthouse & Restaurant") {
+      const startMs = Number(safeStorage.getItem(breakKey) || 0);
+      if (startMs) {
+        breakDurationSeconds = Math.max(0, Math.floor((Date.now() - startMs) / 1000));
+        safeStorage.removeItem(breakKey);
+        state.staffDailyStatus.onBreak = false;
+        state.staffDailyStatus.breakStartMs = null;
+        stopBreakTimerUI();
+      }
+    }
+
+    statusMsg.style.color = "var(--teal-deep)";
+    statusMsg.textContent = `Recording ${action}...`;
+    setActionButtonsEnabled(false);
+
+    const payload = {
+      staffName,
+      team,
+      action,
+      ip: state.currentIP,
+      breakDurationSeconds
+    };
+
+    try {
+      const result = await callBackend(payload);
+      if (result && result.status === "success") {
+        if (team === "Guesthouse & Restaurant") {
+          if (action === "Clock In") {
+            state.staffDailyStatus.clockedIn = true;
+            setLocalDailyRecord(staffName, team, { clockedIn: true });
+          } else if (action === "Clock Out") {
+            state.staffDailyStatus.clockedOut = true;
+            setLocalDailyRecord(staffName, team, { clockedOut: true });
+          }
+        }
+
+        saveLocalLog(payload, result.timestamp);
+        statusMsg.style.color = "var(--success)";
+        let extra = "";
+        if (result.shiftStatus && result.shiftStatus !== "-" && result.shiftStatus !== "Schedule-Based") {
+          extra = ` (${result.shiftStatus})`;
+        }
+        if (result.breakAlert && result.breakAlert !== "-") {
+          extra = ` (${result.breakAlert})`;
+        }
+        statusMsg.textContent = `${action} recorded at ${result.timestamp}${extra}`;
+      } else {
+        if (result && result.code === "ALREADY_LOGGED_TODAY") {
+          if (action === "Clock In") state.staffDailyStatus.clockedIn = true;
+          if (action === "Clock Out") state.staffDailyStatus.clockedOut = true;
+          setLocalDailyRecord(staffName, team, {
+            clockedIn: state.staffDailyStatus.clockedIn,
+            clockedOut: state.staffDailyStatus.clockedOut
+          });
+        }
+        statusMsg.style.color = "var(--danger)";
+        statusMsg.textContent = (result && result.message) || "Action rejected by server.";
+      }
+    } catch (err) {
+      statusMsg.style.color = "var(--danger)";
+      statusMsg.textContent = `Sync error: ${err.message || "Check internet connection."}`;
+    } finally {
+      updateButtonStates();
+    }
+  }
+
+  /* ========================================================================
+     Ifrat's Password-Protected Manager Controls
+     ======================================================================== */
+  function checkManagerVisibility() {
+    const isIfrat = state.team === "Guesthouse & Restaurant" && state.staffName === "Ifrat";
+    const tabsEl = document.getElementById("managerTabs");
+    tabsEl.classList.toggle("hidden", !isIfrat);
+    if (!isIfrat) {
+      switchTab("staff");
+      lockManagerTab();
+    }
+  }
+
+  function switchTab(tab) {
+    const isMgr = tab === "manager";
+    document.getElementById("staffView").classList.toggle("hidden", isMgr);
+    document.getElementById("managerView").classList.toggle("hidden", !isMgr);
+    document.getElementById("tabStaffBtn").classList.toggle("active", !isMgr);
+    document.getElementById("tabManagerBtn").classList.toggle("active", isMgr);
+    if (isMgr) {
+      populateManagerDropdowns();
+      if (state.isManagerUnlocked && !document.getElementById("mgrSummaryPane").classList.contains("hidden")) {
+        loadDailySummary();
+      }
+    }
+  }
+
+  function populateManagerDropdowns() {
+    const adjSelect = document.getElementById("adjStaffName");
+    const ghStaff = ROSTER["Guesthouse & Restaurant"] || [];
+    const current = adjSelect.value;
+    adjSelect.innerHTML = ghStaff
+      .map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`)
+      .join("");
+    if (current && ghStaff.includes(current)) adjSelect.value = current;
+
+    const today = getMvtDateKey();
+    if (!document.getElementById("adjDate").value) {
+      document.getElementById("adjDate").value = today;
+    }
+    if (!document.getElementById("summaryDateInput").value) {
+      document.getElementById("summaryDateInput").value = today;
+    }
+  }
+
+  async function unlockManagerTab() {
+    const pinInput = document.getElementById("managerPinInput");
+    const pin = pinInput.value.trim();
+    const lockMsg = document.getElementById("lockStatusMsg");
+    const btn = document.getElementById("btnUnlockManager");
+
+    if (!pin) {
+      lockMsg.style.color = "var(--danger)";
+      lockMsg.textContent = "Please enter the Manager PIN.";
+      return;
+    }
+
+    btn.disabled = true;
+    lockMsg.style.color = "var(--teal-deep)";
+    lockMsg.textContent = "Verifying PIN...";
+
+    try {
+      const resp = await callBackend({
+        action: "Verify Manager Pin",
+        managerName: "Ifrat",
+        managerPassword: pin
+      });
+      if (resp && resp.status === "success") {
+        state.isManagerUnlocked = true;
+        state.managerPinInMemory = pin;
+        pinInput.value = "";
+        lockMsg.textContent = "";
+        document.getElementById("managerLockCard").classList.add("hidden");
+        document.getElementById("managerFormCard").classList.remove("hidden");
+        populateManagerDropdowns();
+      } else {
+        lockMsg.style.color = "var(--danger)";
+        lockMsg.textContent = (resp && resp.message) || "Incorrect Manager PIN.";
+      }
+    } catch (err) {
+      lockMsg.style.color = "var(--danger)";
+      lockMsg.textContent = "Unable to verify PIN right now.";
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function lockManagerTab() {
+    state.isManagerUnlocked = false;
+    state.managerPinInMemory = "";
+    document.getElementById("managerFormCard").classList.add("hidden");
+    document.getElementById("managerLockCard").classList.remove("hidden");
+    document.getElementById("adjStatusMsg").textContent = "";
+    document.getElementById("lockStatusMsg").textContent = "";
+  }
+
+  function switchManagerSubTab(sub) {
+    const isSummary = sub === "summary";
+    document.getElementById("mgrAmendPane").classList.toggle("hidden", isSummary);
+    document.getElementById("mgrSummaryPane").classList.toggle("hidden", !isSummary);
+    document.getElementById("mgrSubAmendBtn").classList.toggle("active", !isSummary);
+    document.getElementById("mgrSubSummaryBtn").classList.toggle("active", isSummary);
+    if (isSummary) {
+      loadDailySummary();
+    }
+  }
+
+  function updateAdjustInputUI() {
+    const type = document.getElementById("adjType").value;
+    const isBreak = type === "Break Duration";
+    document.getElementById("adjTimeWrapper").classList.toggle("hidden", isBreak);
+    document.getElementById("adjBreakWrapper").classList.toggle("hidden", !isBreak);
+    if (!isBreak) {
+      document.getElementById("adjTimeValue").value = type === "Clock In" ? "06:00" : "22:00";
+    }
+  }
+
+  async function submitManagerAdjustment() {
+    if (!state.isManagerUnlocked) return;
+    const adjStatus = document.getElementById("adjStatusMsg");
+    const btn = document.getElementById("btnSubmitAdjust");
+
+    const targetStaff = document.getElementById("adjStaffName").value;
+    const targetDate = document.getElementById("adjDate").value;
+    const adjustType = document.getElementById("adjType").value;
+    const newValue =
+      adjustType === "Break Duration"
+        ? document.getElementById("adjBreakMinutes").value.trim()
+        : document.getElementById("adjTimeValue").value.trim();
+    const reason = document.getElementById("adjReason").value.trim();
+
+    if (!targetStaff || !targetDate || !newValue || !reason) {
+      adjStatus.style.color = "var(--danger)";
+      adjStatus.textContent = "Please complete all fields and provide a justification reason.";
+      return;
+    }
+
+    btn.disabled = true;
+    adjStatus.style.color = "var(--teal-deep)";
+    adjStatus.textContent = "Saving timing adjustment...";
+
+    const payload = {
+      action: "Manager Adjust",
+      managerName: "Ifrat",
+      managerPassword: state.managerPinInMemory,
+      targetStaff,
+      targetDate,
+      adjustType,
+      newValue,
+      reason,
+      ip: state.currentIP || "MANAGER_PORTAL"
+    };
+
+    try {
+      const result = await callBackend(payload);
+      if (result && result.status === "success") {
+        saveLocalLog(
+          {
+            staffName: targetStaff,
+            team: "Guesthouse & Restaurant",
+            action: `Timings Adjusted (${adjustType}: ${newValue})`,
+            breakDurationSeconds: null,
+            note: reason
+          },
+          result.timestamp
+        );
+        adjStatus.style.color = "var(--success)";
+        adjStatus.textContent = result.message || "Timing adjustment saved.";
+        document.getElementById("adjReason").value = "";
+      } else {
+        adjStatus.style.color = "var(--danger)";
+        adjStatus.textContent = (result && result.message) || "Adjustment rejected.";
+      }
+    } catch (err) {
+      adjStatus.style.color = "var(--danger)";
+      adjStatus.textContent = `Error saving adjustment: ${err.message || "Network error"}`;
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function loadDailySummary() {
+    if (!state.isManagerUnlocked) return;
+    const listEl = document.getElementById("summaryList");
+    const targetDate = document.getElementById("summaryDateInput").value || getMvtDateKey();
+    listEl.innerHTML = `<div class="empty-state">Loading summary for ${escapeHtml(targetDate)}...</div>`;
+
+    try {
+      const resp = await callBackend({
+        action: "Get Daily Summary",
+        managerName: "Ifrat",
+        managerPassword: state.managerPinInMemory,
+        targetDate
+      });
+
+      if (!resp || resp.status !== "success" || !Array.isArray(resp.rows)) {
+        listEl.innerHTML = `<div class="empty-state">${escapeHtml((resp && resp.message) || "Could not load summary.")}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = resp.rows
+        .map(r => {
+          let rowCls = "summary-row";
+          if (r.hasAlert) rowCls += " row-alert";
+          else if (r.isAdjusted) rowCls += " row-adjusted";
+          else if (r.team === "Boat Crew") rowCls += " row-boat";
+          else if (r.isPresent) rowCls += " row-present";
+
+          return `
+            <article class="${rowCls}">
+              <div class="summary-row__top">
+                <div>
+                  <div class="summary-row__name">${escapeHtml(r.staffName)}</div>
+                  <div class="summary-row__team">${escapeHtml(r.team)}</div>
+                </div>
+                <span class="action-badge">${escapeHtml(r.status)}</span>
+              </div>
+              <div class="summary-row__metrics">
+                <div><span>Clock In</span><strong>${escapeHtml(r.clockIn)}</strong><small>${escapeHtml(r.arrivalStatus)}</small></div>
+                <div><span>Break</span><strong>${escapeHtml(r.breakMins)}</strong><small>${escapeHtml(r.excess)}</small></div>
+                <div><span>Clock Out</span><strong>${escapeHtml(r.clockOut)}</strong><small>${escapeHtml(r.outStatus)}</small></div>
+              </div>
+              ${r.managerNote && r.managerNote !== "-" ? `<div class="summary-row__note">${escapeHtml(r.managerNote)}</div>` : ""}
+            </article>
+          `;
+        })
+        .join("");
+    } catch (err) {
+      listEl.innerHTML = `<div class="empty-state">Error loading summary: ${escapeHtml(err.message || "")}</div>`;
+    }
+  }
+
+  /* ========================================================================
+     Device Activity History & CSV Export
+     ======================================================================== */
+  function saveLocalLog(entry, serverTime) {
+    let logs = [];
+    try {
+      logs = JSON.parse(safeStorage.getItem(STORAGE.LOGS) || "[]");
+    } catch (_) {
+      logs = [];
+    }
+    const now = new Date();
+    const dateStr = getMvtDateKey(now);
+    const timeStr = serverTime || getMvtTimeString(now);
+
+    logs.unshift({
+      dateTime: `${dateStr} ${timeStr}`,
+      staffName: entry.staffName,
+      team: entry.team,
+      action: entry.action,
+      breakMins:
+        entry.breakDurationSeconds !== null && entry.breakDurationSeconds !== undefined
+          ? Math.round(entry.breakDurationSeconds / 60)
+          : "-",
+      note: entry.note || ""
+    });
+    safeStorage.setItem(STORAGE.LOGS, JSON.stringify(logs.slice(0, 60)));
+    renderLogs();
+  }
+
+  function renderLogs() {
+    let logs = [];
+    try {
+      logs = JSON.parse(safeStorage.getItem(STORAGE.LOGS) || "[]");
+    } catch (_) {
+      logs = [];
+    }
+    const list = document.getElementById("logList");
+    if (!logs.length) {
+      list.innerHTML = `<li class="empty-state">No attendance logs recorded on this device yet.</li>`;
+      return;
+    }
+
+    list.innerHTML = logs
+      .map(
+        l => `
+        <li class="log-item">
+          <div>
+            <strong>${escapeHtml(l.staffName)}</strong>
+            <span class="action-badge">${escapeHtml(l.action)}</span>
+            ${l.breakMins !== "-" ? `<span style="font-size:0.75rem;color:var(--ink-muted);">(${escapeHtml(l.breakMins)}m)</span>` : ""}
+            <div class="log-item__detail">${escapeHtml(l.team)}${l.note ? ` &bull; ${escapeHtml(l.note)}` : ""}</div>
+          </div>
+          <div class="log-item__time">${escapeHtml(l.dateTime)}</div>
+        </li>
+      `
+      )
+      .join("");
+  }
+
+  function exportCSV() {
+    let logs = [];
+    try {
+      logs = JSON.parse(safeStorage.getItem(STORAGE.LOGS) || "[]");
+    } catch (_) {
+      logs = [];
+    }
+    if (!logs.length) {
+      alert("No device logs to export yet.");
+      return;
+    }
+    const rows = [["Date & Time (MVT)", "Staff Name", "Team", "Action", "Break Mins", "Note"]];
+    logs.forEach(l =>
+      rows.push([l.dateTime, l.staffName, l.team, l.action, l.breakMins, l.note || ""])
+    );
+    const csv = rows
+      .map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(","))
+      .join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `Ameera_Attendance_${getMvtDateKey()}.csv`;
+    a.click();
+  }
+
+  function resetDemoData() {
+    if (isLiveMode()) return;
+    safeStorage.keys().forEach(k => {
+      if (k.startsWith("ameera_")) safeStorage.removeItem(k);
+    });
+    state.simulateOffsite = false;
+    const simBtn = document.getElementById("btnSimulateWifi");
+    if (simBtn) simBtn.textContent = "Test Off-Site";
+    state.staffDailyStatus = { clockedIn: false, clockedOut: false, onBreak: false, breakStartMs: null };
+    stopBreakTimerUI();
+    selectTeam("Guesthouse & Restaurant", false);
+    renderLogs();
+    verifyWifiIP();
+    document.getElementById("statusMsg").textContent = "Demo data cleared.";
+  }
+
+  function init() {
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    const live = isLiveMode();
+    const pill = document.getElementById("connectionModePill");
+    const demoBar = document.getElementById("demoBar");
+    const simBtn = document.getElementById("btnSimulateWifi");
+
+    pill.textContent = live ? "Live Sync" : "Demo Mode";
+    pill.classList.toggle("is-live", live);
+    demoBar.classList.toggle("hidden", live);
+    simBtn.classList.toggle("hidden", live);
+
+    const savedTeam = safeStorage.getItem(STORAGE.TEAM);
+    const initialTeam = ROSTER[savedTeam] ? savedTeam : "Guesthouse & Restaurant";
+    selectTeam(initialTeam, true);
+    renderLogs();
+    verifyWifiIP();
+  }
+
+  // Expose handlers referenced by inline HTML attributes
+  window.selectTeam = selectTeam;
+  window.handleStaffChange = handleStaffChange;
+  window.logAction = logAction;
+  window.verifyWifiIP = verifyWifiIP;
+  window.toggleSimulatedOffsite = toggleSimulatedOffsite;
+  window.fastForwardBreakDemo = fastForwardBreakDemo;
+  window.switchTab = switchTab;
+  window.unlockManagerTab = unlockManagerTab;
+  window.lockManagerTab = lockManagerTab;
+  window.switchManagerSubTab = switchManagerSubTab;
+  window.updateAdjustInputUI = updateAdjustInputUI;
+  window.submitManagerAdjustment = submitManagerAdjustment;
+  window.loadDailySummary = loadDailySummary;
+  window.exportCSV = exportCSV;
+  window.resetDemoData = resetDemoData;
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+
+  </script>
+</body>
+</html>
