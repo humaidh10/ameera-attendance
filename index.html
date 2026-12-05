@@ -296,6 +296,15 @@ body {
   margin-bottom: 12px;
 }
 
+.segmented-tabs--three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.segmented-tabs--three .seg-btn {
+  font-size: 0.77rem;
+  padding: 9px 4px;
+}
+
 .seg-btn {
   appearance: none;
   border: none;
@@ -751,6 +760,55 @@ textarea {
   color: var(--teal-deep);
 }
 
+.device-badge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+  background: var(--bg-linen);
+  color: var(--ink-muted);
+  border: 1px solid var(--border-hairline);
+}
+
+.device-badge.is-bound {
+  background: var(--info-bg);
+  color: var(--info);
+  border-color: #BAE6FD;
+}
+
+.device-badge.is-mismatch {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+
+.device-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-canvas);
+}
+
+.device-row.is-registered {
+  background: #F0F9FF;
+  border-color: #BAE6FD;
+}
+
+.device-row__meta {
+  font-size: 0.73rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
 .empty-state {
   color: var(--ink-muted);
   font-size: 0.82rem;
@@ -838,6 +896,7 @@ textarea {
           <option value="">-- Select Your Name --</option>
         </select>
 
+        <div id="deviceBadge" class="device-badge hidden"></div>
         <div id="dailyStatusBar" class="daily-status-bar"></div>
 
         <div class="actions-grid">
@@ -886,9 +945,10 @@ textarea {
           <button type="button" class="btn-chip" onclick="lockManagerTab()">Lock Panel</button>
         </div>
 
-        <div class="segmented-tabs" role="tablist">
+        <div class="segmented-tabs segmented-tabs--three" role="tablist">
           <button type="button" id="mgrSubAmendBtn" class="seg-btn active" onclick="switchManagerSubTab('amend')">Amend Timings</button>
-          <button type="button" id="mgrSubSummaryBtn" class="seg-btn" onclick="switchManagerSubTab('summary')">Daily Summary (17)</button>
+          <button type="button" id="mgrSubSummaryBtn" class="seg-btn" onclick="switchManagerSubTab('summary')">Summary (17)</button>
+          <button type="button" id="mgrSubDevicesBtn" class="seg-btn" onclick="switchManagerSubTab('devices')">Devices</button>
         </div>
 
         <!-- Sub-Tab 1: Amend Timings (Guesthouse Staff Only) -->
@@ -937,6 +997,18 @@ textarea {
           </div>
           <div id="summaryList" class="summary-list">
             <div class="empty-state">Loading daily summary...</div>
+          </div>
+        </div>
+
+        <!-- Sub-Tab 3: Staff Phone Bindings (Reset Lost / Changed Phones) -->
+        <div id="mgrDevicesPane" class="hidden">
+          <div class="summary-toolbar">
+            <span style="font-size:0.78rem; color:var(--ink-muted);">Each phone locks to 1 staff member. Reset if someone changes phones.</span>
+            <button type="button" class="btn-outline" onclick="loadStaffDevices()">Refresh</button>
+          </div>
+          <div id="devicesStatusMsg" class="status-feedback" role="status" style="margin-top:0; margin-bottom:10px;"></div>
+          <div id="devicesList" class="summary-list">
+            <div class="empty-state">Loading registered devices...</div>
           </div>
         </div>
       </div>
@@ -1020,6 +1092,8 @@ window.AMEERA_CONFIG = {
     TEAM: "ameera_staff_team",
     NAME: "ameera_staff_name",
     LOGS: "ameera_attendance_logs",
+    DEVICE_ID: "ameera_device_id",
+    DEMO_DEVICES: "ameera_demo_devices",
     DEMO_DAY_PREFIX: "ameera_demo_day_"
   };
 
@@ -1058,6 +1132,11 @@ window.AMEERA_CONFIG = {
   const state = {
     team: "Guesthouse & Restaurant",
     staffName: "",
+    deviceId: "",
+    deviceLabel: "",
+    enforceDeviceBinding: true,
+    boundStaffName: null,
+    boundTeam: null,
     currentIP: null,
     isWifiAuthorized: false,
     simulateOffsite: false,
@@ -1067,6 +1146,44 @@ window.AMEERA_CONFIG = {
     breakInterval: null,
     staffDailyStatus: { clockedIn: false, clockedOut: false, onBreak: false, breakStartMs: null }
   };
+
+  function getOrCreateDeviceId() {
+    let id = safeStorage.getItem(STORAGE.DEVICE_ID);
+    if (!id) {
+      try {
+        const m = document.cookie.match(/(?:^|;\s*)ameera_device_id=([^;]+)/);
+        if (m && m[1]) id = decodeURIComponent(m[1]);
+      } catch (_) {}
+    }
+    if (!id) {
+      const rand =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID().slice(0, 12).toUpperCase()
+          : (Date.now().toString(36) + Math.random().toString(36).slice(2, 8)).toUpperCase();
+      id = `DEV-${rand}`;
+    }
+    safeStorage.setItem(STORAGE.DEVICE_ID, id);
+    try {
+      document.cookie = `ameera_device_id=${encodeURIComponent(id)}; max-age=31536000; path=/; SameSite=Lax`;
+    } catch (_) {}
+    return id;
+  }
+
+  function getDeviceLabel() {
+    const ua = navigator.userAgent || "";
+    let os = "Device";
+    if (/iPhone/i.test(ua)) os = "iPhone";
+    else if (/iPad/i.test(ua)) os = "iPad";
+    else if (/Android/i.test(ua)) os = "Android";
+    else if (/Mac/i.test(ua)) os = "Mac";
+    else if (/Windows/i.test(ua)) os = "Windows";
+
+    let browser = "Browser";
+    if (/CriOS|Chrome/i.test(ua) && !/Edg/i.test(ua)) browser = "Chrome";
+    else if (/Safari/i.test(ua) && !/Chrome|CriOS/i.test(ua)) browser = "Safari";
+    else if (/Firefox/i.test(ua)) browser = "Firefox";
+    return `${os} · ${browser}`;
+  }
 
   function isAppsScriptEmbedded() {
     return typeof google !== "undefined" && google.script && google.script.run;
@@ -1206,6 +1323,18 @@ window.AMEERA_CONFIG = {
     safeStorage.setItem(getDemoDayLogKey(dateStr), JSON.stringify(logs));
   }
 
+  function getDemoDevices() {
+    try {
+      return JSON.parse(safeStorage.getItem(STORAGE.DEMO_DEVICES) || "[]");
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveDemoDevices(list) {
+    safeStorage.setItem(STORAGE.DEMO_DEVICES, JSON.stringify(list));
+  }
+
   function handleDemoBackend(payload) {
     const mvtDate = getMvtDateKey();
     const mvtTime = getMvtTimeString();
@@ -1213,10 +1342,55 @@ window.AMEERA_CONFIG = {
     const totalMins = actH * 60 + actM;
 
     if (payload.action === "Get Config") {
+      const devices = getDemoDevices();
+      const found = payload.deviceId ? devices.find(d => d.deviceId === payload.deviceId) : null;
       return {
         status: "success",
         allowedIps: CFG.ALLOWED_IPS || ["ALLOW_ALL_FOR_TESTING"],
-        mvtDate
+        mvtDate,
+        enforceDeviceBinding: true,
+        boundStaffName: found ? found.staffName : null,
+        boundTeam: found ? found.team : null
+      };
+    }
+
+    if (payload.action === "Get Staff Devices") {
+      if (String(payload.managerPassword || "") !== String(CFG.DEMO_MANAGER_PIN || "1234")) {
+        return { status: "error", message: "Incorrect Manager PIN." };
+      }
+      const bindings = getDemoDevices();
+      const list = [];
+      Object.keys(ROSTER).forEach(t => {
+        ROSTER[t].forEach(name => {
+          const found = bindings.find(b => b.staffName === name);
+          list.push({
+            staffName: name,
+            team: t,
+            deviceId: found ? found.deviceId : null,
+            deviceInfo: found ? found.deviceInfo : null,
+            registeredAt: found ? found.registeredAt : null,
+            lastUsed: found ? found.lastUsed : null
+          });
+        });
+      });
+      return { status: "success", devices: list };
+    }
+
+    if (payload.action === "Reset Staff Device") {
+      if (String(payload.managerPassword || "") !== String(CFG.DEMO_MANAGER_PIN || "1234")) {
+        return { status: "error", message: "Incorrect Manager PIN." };
+      }
+      const targetStaff = String(payload.targetStaff || "").trim();
+      const bindings = getDemoDevices();
+      const next = bindings.filter(b => b.staffName !== targetStaff);
+      const removed = next.length !== bindings.length;
+      saveDemoDevices(next);
+      return {
+        status: "success",
+        timestamp: mvtTime,
+        message: removed
+          ? `Phone registration cleared for ${targetStaff}.`
+          : `${targetStaff} had no registered phone.`
       };
     }
 
@@ -1312,7 +1486,7 @@ window.AMEERA_CONFIG = {
     }
 
     // Standard staff action in Demo Mode
-    const { staffName, team, action, breakDurationSeconds } = payload;
+    const { staffName, team, action, breakDurationSeconds, deviceId, deviceLabel } = payload;
     const dayLogs = getDemoDayLogs(mvtDate);
 
     if (team === "Guesthouse & Restaurant" && (action === "Clock In" || action === "Clock Out")) {
@@ -1326,6 +1500,44 @@ window.AMEERA_CONFIG = {
           message: `${staffName} has already logged ${action} today (${mvtDate}).`
         };
       }
+    }
+
+    // Demo Mode device binding enforcement
+    let deviceRegisteredNow = false;
+    if (deviceId) {
+      const devices = getDemoDevices();
+      const ownerOfDevice = devices.find(d => d.deviceId === deviceId);
+      const boundToStaff = devices.find(d => d.staffName === staffName);
+      if (ownerOfDevice && ownerOfDevice.staffName !== staffName) {
+        return {
+          status: "error",
+          code: "DEVICE_MISMATCH",
+          boundStaffName: ownerOfDevice.staffName,
+          message: `Blocked: This phone is registered to ${ownerOfDevice.staffName}. You cannot log attendance for ${staffName}.`
+        };
+      }
+      if (boundToStaff && boundToStaff.deviceId !== deviceId) {
+        return {
+          status: "error",
+          code: "DEVICE_MISMATCH",
+          message: `Blocked: ${staffName} is already registered to a different phone.`
+        };
+      }
+      const mvtNow = `${mvtDate} ${mvtTime}`;
+      if (!boundToStaff) {
+        devices.push({
+          staffName,
+          team,
+          deviceId,
+          deviceInfo: deviceLabel || "Browser",
+          registeredAt: mvtNow,
+          lastUsed: mvtNow
+        });
+        deviceRegisteredNow = true;
+      } else {
+        boundToStaff.lastUsed = mvtNow;
+      }
+      saveDemoDevices(devices);
     }
 
     let shiftStatus = "-";
@@ -1384,7 +1596,9 @@ window.AMEERA_CONFIG = {
       status: "success",
       timestamp: mvtTime,
       shiftStatus,
-      breakAlert
+      breakAlert,
+      deviceRegistered: deviceRegisteredNow,
+      boundStaffName: staffName
     };
   }
 
@@ -1568,15 +1782,23 @@ window.AMEERA_CONFIG = {
       return;
     }
 
-    if (isLiveMode()) {
-      try {
-        const cfgResp = await callBackend({ action: "Get Config" });
-        if (cfgResp && Array.isArray(cfgResp.allowedIps)) {
+    try {
+      const cfgResp = await callBackend({
+        action: "Get Config",
+        deviceId: state.deviceId
+      });
+      if (cfgResp && cfgResp.status === "success") {
+        if (Array.isArray(cfgResp.allowedIps)) {
           state.serverAllowedIps = cfgResp.allowedIps;
         }
-      } catch (_) {
-        // Fallback to local config if Get Config unavailable
+        if (typeof cfgResp.enforceDeviceBinding === "boolean") {
+          state.enforceDeviceBinding = cfgResp.enforceDeviceBinding;
+        }
+        state.boundStaffName = cfgResp.boundStaffName || null;
+        state.boundTeam = cfgResp.boundTeam || null;
       }
+    } catch (_) {
+      // Fallback to local config if Get Config unavailable
     }
 
     const allowedList = state.serverAllowedIps || CFG.ALLOWED_IPS || ["ALLOW_ALL_FOR_TESTING"];
@@ -1814,10 +2036,35 @@ window.AMEERA_CONFIG = {
     });
   }
 
+  function updateDeviceBadge() {
+    const badge = document.getElementById("deviceBadge");
+    if (!badge) return;
+    if (!state.enforceDeviceBinding) {
+      badge.classList.add("hidden");
+      return;
+    }
+    badge.classList.remove("hidden");
+    badge.classList.remove("is-bound", "is-mismatch");
+
+    if (state.boundStaffName) {
+      if (state.staffName && state.staffName !== state.boundStaffName) {
+        badge.classList.add("is-mismatch");
+        badge.innerHTML = `<span>This phone is locked to <strong>${escapeHtml(state.boundStaffName)}</strong></span><span>Mismatch</span>`;
+      } else {
+        badge.classList.add("is-bound");
+        badge.innerHTML = `<span>Phone locked to: <strong>${escapeHtml(state.boundStaffName)}</strong></span><span>${escapeHtml(state.deviceId)}</span>`;
+      }
+    } else {
+      badge.innerHTML = `<span>1 Phone = 1 Staff (locks on first tap)</span><span>${escapeHtml(state.deviceId)}</span>`;
+    }
+  }
+
   function updateButtonStates() {
     const statusBar = document.getElementById("dailyStatusBar");
     const staffName = state.staffName;
     const team = state.team;
+
+    updateDeviceBadge();
 
     if (!state.isWifiAuthorized) {
       setActionButtonsEnabled(false);
@@ -1932,12 +2179,18 @@ window.AMEERA_CONFIG = {
       team,
       action,
       ip: state.currentIP,
+      deviceId: state.deviceId,
+      deviceLabel: state.deviceLabel,
       breakDurationSeconds
     };
 
     try {
       const result = await callBackend(payload);
       if (result && result.status === "success") {
+        if (result.boundStaffName) {
+          state.boundStaffName = result.boundStaffName;
+          state.boundTeam = team;
+        }
         if (team === "Guesthouse & Restaurant") {
           if (action === "Clock In") {
             state.staffDailyStatus.clockedIn = true;
@@ -1957,7 +2210,8 @@ window.AMEERA_CONFIG = {
         if (result.breakAlert && result.breakAlert !== "-") {
           extra = ` (${result.breakAlert})`;
         }
-        statusMsg.textContent = `${action} recorded at ${result.timestamp}${extra}`;
+        const regNote = result.deviceRegistered ? " · Phone registered to your name" : "";
+        statusMsg.textContent = `${action} recorded at ${result.timestamp}${extra}${regNote}`;
       } else {
         if (result && result.code === "ALREADY_LOGGED_TODAY") {
           if (action === "Clock In") state.staffDailyStatus.clockedIn = true;
@@ -1965,6 +2219,25 @@ window.AMEERA_CONFIG = {
           setLocalDailyRecord(staffName, team, {
             clockedIn: state.staffDailyStatus.clockedIn,
             clockedOut: state.staffDailyStatus.clockedOut
+          });
+        }
+        if (result && result.code === "DEVICE_MISMATCH") {
+          if (result.boundStaffName) {
+            state.boundStaffName = result.boundStaffName;
+          }
+          // Roll back optimistic local break timer if server blocked the tap
+          if (action === "Start Break") {
+            safeStorage.removeItem(breakKey);
+            state.staffDailyStatus.onBreak = false;
+            state.staffDailyStatus.breakStartMs = null;
+            stopBreakTimerUI();
+          }
+          saveLocalLog({
+            staffName,
+            team,
+            action: `BLOCKED (${action})`,
+            breakDurationSeconds: null,
+            note: result.message || "Device mismatch"
           });
         }
         statusMsg.style.color = "var(--danger)";
@@ -2075,13 +2348,22 @@ window.AMEERA_CONFIG = {
   }
 
   function switchManagerSubTab(sub) {
+    const isAmend = sub === "amend";
     const isSummary = sub === "summary";
-    document.getElementById("mgrAmendPane").classList.toggle("hidden", isSummary);
+    const isDevices = sub === "devices";
+
+    document.getElementById("mgrAmendPane").classList.toggle("hidden", !isAmend);
     document.getElementById("mgrSummaryPane").classList.toggle("hidden", !isSummary);
-    document.getElementById("mgrSubAmendBtn").classList.toggle("active", !isSummary);
+    document.getElementById("mgrDevicesPane").classList.toggle("hidden", !isDevices);
+
+    document.getElementById("mgrSubAmendBtn").classList.toggle("active", isAmend);
     document.getElementById("mgrSubSummaryBtn").classList.toggle("active", isSummary);
+    document.getElementById("mgrSubDevicesBtn").classList.toggle("active", isDevices);
+
     if (isSummary) {
       loadDailySummary();
+    } else if (isDevices) {
+      loadStaffDevices();
     }
   }
 
@@ -2210,6 +2492,86 @@ window.AMEERA_CONFIG = {
     }
   }
 
+  async function loadStaffDevices() {
+    if (!state.isManagerUnlocked) return;
+    const listEl = document.getElementById("devicesList");
+    const statusEl = document.getElementById("devicesStatusMsg");
+    statusEl.textContent = "";
+    listEl.innerHTML = `<div class="empty-state">Loading registered phones...</div>`;
+
+    try {
+      const resp = await callBackend({
+        action: "Get Staff Devices",
+        managerName: "Ifrat",
+        managerPassword: state.managerPinInMemory
+      });
+      if (!resp || resp.status !== "success" || !Array.isArray(resp.devices)) {
+        listEl.innerHTML = `<div class="empty-state">${escapeHtml((resp && resp.message) || "Could not load devices.")}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = resp.devices
+        .map(d => {
+          const bound = Boolean(d.deviceId);
+          return `
+            <div class="device-row ${bound ? "is-registered" : ""}">
+              <div>
+                <div class="summary-row__name">${escapeHtml(d.staffName)} <span class="summary-row__team">&bull; ${escapeHtml(d.team)}</span></div>
+                <div class="device-row__meta">
+                  ${
+                    bound
+                      ? `${escapeHtml(d.deviceInfo || "Phone")} &bull; ${escapeHtml(d.deviceId)}<br>Last used: ${escapeHtml(d.lastUsed || d.registeredAt || "-")}`
+                      : "Unregistered (locks on first Clock In / Break)"
+                  }
+                </div>
+              </div>
+              ${
+                bound
+                  ? `<button type="button" class="btn-outline" data-staff="${escapeHtml(d.staffName)}" onclick="resetStaffDevice(this.dataset.staff)">Reset Phone</button>`
+                  : `<span class="status-pill">Open</span>`
+              }
+            </div>
+          `;
+        })
+        .join("");
+    } catch (err) {
+      listEl.innerHTML = `<div class="empty-state">Error loading devices: ${escapeHtml(err.message || "")}</div>`;
+    }
+  }
+
+  async function resetStaffDevice(targetStaff) {
+    if (!state.isManagerUnlocked || !targetStaff) return;
+    const statusEl = document.getElementById("devicesStatusMsg");
+    statusEl.style.color = "var(--teal-deep)";
+    statusEl.textContent = `Resetting phone for ${targetStaff}...`;
+
+    try {
+      const resp = await callBackend({
+        action: "Reset Staff Device",
+        managerName: "Ifrat",
+        managerPassword: state.managerPinInMemory,
+        targetStaff,
+        ip: state.currentIP || "MANAGER_PORTAL"
+      });
+      if (resp && resp.status === "success") {
+        if (state.boundStaffName === targetStaff) {
+          state.boundStaffName = null;
+          state.boundTeam = null;
+          updateDeviceBadge();
+        }
+        statusEl.style.color = "var(--success)";
+        statusEl.textContent = resp.message || `Phone cleared for ${targetStaff}.`;
+        loadStaffDevices();
+      } else {
+        statusEl.style.color = "var(--danger)";
+        statusEl.textContent = (resp && resp.message) || "Reset failed.";
+      }
+    } catch (err) {
+      statusEl.style.color = "var(--danger)";
+      statusEl.textContent = `Error: ${err.message || "Network error"}`;
+    }
+  }
+
   /* ========================================================================
      Device Activity History & CSV Export
      ======================================================================== */
@@ -2311,6 +2673,8 @@ window.AMEERA_CONFIG = {
   }
 
   function init() {
+    state.deviceId = getOrCreateDeviceId();
+    state.deviceLabel = getDeviceLabel();
     updateClock();
     setInterval(updateClock, 1000);
 
@@ -2345,6 +2709,8 @@ window.AMEERA_CONFIG = {
   window.updateAdjustInputUI = updateAdjustInputUI;
   window.submitManagerAdjustment = submitManagerAdjustment;
   window.loadDailySummary = loadDailySummary;
+  window.loadStaffDevices = loadStaffDevices;
+  window.resetStaffDevice = resetStaffDevice;
   window.exportCSV = exportCSV;
   window.resetDemoData = resetDemoData;
 
