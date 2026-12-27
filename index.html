@@ -809,6 +809,42 @@ textarea {
   margin-top: 2px;
 }
 
+.wifi-mgr-box {
+  background: var(--bg-linen);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 13px;
+  margin-bottom: 14px;
+}
+
+.wifi-mgr-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--teal-deep);
+  margin-bottom: 8px;
+}
+
+.wifi-mgr-meta {
+  display: grid;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  margin-bottom: 10px;
+}
+
+.wifi-mgr-meta strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  word-break: break-all;
+}
+
+.wifi-mgr-actions {
+  display: grid;
+  gap: 8px;
+}
+
 .empty-state {
   color: var(--ink-muted);
   font-size: 0.82rem;
@@ -948,7 +984,7 @@ textarea {
         <div class="segmented-tabs segmented-tabs--three" role="tablist">
           <button type="button" id="mgrSubAmendBtn" class="seg-btn active" onclick="switchManagerSubTab('amend')">Amend Timings</button>
           <button type="button" id="mgrSubSummaryBtn" class="seg-btn" onclick="switchManagerSubTab('summary')">Summary (17)</button>
-          <button type="button" id="mgrSubDevicesBtn" class="seg-btn" onclick="switchManagerSubTab('devices')">Devices</button>
+          <button type="button" id="mgrSubDevicesBtn" class="seg-btn" onclick="switchManagerSubTab('devices')">Wi-Fi &amp; Devices</button>
         </div>
 
         <!-- Sub-Tab 1: Amend Timings (Guesthouse Staff Only) -->
@@ -1000,8 +1036,26 @@ textarea {
           </div>
         </div>
 
-        <!-- Sub-Tab 3: Staff Phone Bindings (Reset Lost / Changed Phones) -->
+        <!-- Sub-Tab 3: Ameera Wi-Fi IP & Staff Phone Bindings -->
         <div id="mgrDevicesPane" class="hidden">
+          <div id="mgrWifiBox" class="wifi-mgr-box">
+            <div class="wifi-mgr-title">Ameera Wi-Fi IP Control</div>
+            <div class="wifi-mgr-meta">
+              <div><span>This Phone&rsquo;s IP:</span> <strong id="mgrDetectedIp">Checking...</strong></div>
+              <div><span>Allowed Ameera IP(s):</span> <strong id="mgrAllowedIps">Loading...</strong></div>
+            </div>
+            <div class="wifi-mgr-actions">
+              <button type="button" id="btnUpdateWifiIp" class="action-btn btn-primary btn-full" onclick="updateAmeeraWifiIp('replace')">
+                Set Current Wi-Fi as Ameera IP
+                <small>Replaces old IP if router restarted</small>
+              </button>
+              <button type="button" id="btnAddWifiIp" class="btn-outline" style="width:100%; padding:10px 12px;" onclick="updateAmeeraWifiIp('append')">
+                + Add Current IP as 2nd Router IP
+              </button>
+            </div>
+            <div id="wifiUpdateMsg" class="status-feedback" role="status" style="margin-top:8px; min-height:16px;"></div>
+          </div>
+
           <div class="summary-toolbar">
             <span style="font-size:0.78rem; color:var(--ink-muted);">Each phone locks to 1 staff member. Reset if someone changes phones.</span>
             <button type="button" class="btn-outline" onclick="loadStaffDevices()">Refresh</button>
@@ -1040,7 +1094,7 @@ textarea {
  */
 window.AMEERA_CONFIG = {
   APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzjt8cSn6mvs2OVzwu5fhZQs3r2EBDl88FXpXIzxBn3FMdTIiiIBYJPZB2lV5UJUnL2uA/exec",
-  ALLOWED_IPS: ["ALLOW_ALL_FOR_TESTING"],
+  ALLOWED_IPS: ["69.94.90.166"],
   BREAK_LIMIT_SECONDS: 3600,
   DEMO_MANAGER_PIN: "1234",
   SHIFT_START: "06:00",
@@ -1391,6 +1445,28 @@ window.AMEERA_CONFIG = {
         message: removed
           ? `Phone registration cleared for ${targetStaff}.`
           : `${targetStaff} had no registered phone.`
+      };
+    }
+
+    if (payload.action === "Update Allowed IP") {
+      if (String(payload.managerPassword || "") !== String(CFG.DEMO_MANAGER_PIN || "1234")) {
+        return { status: "error", message: "Incorrect Manager PIN." };
+      }
+      const newIp = String(payload.newIp || "").trim();
+      if (!/^[0-9a-fA-F:.]{7,45}$/.test(newIp)) {
+        return { status: "error", message: `Invalid IP address: "${newIp}".` };
+      }
+      const current = (state.serverAllowedIps || CFG.ALLOWED_IPS || []).filter(
+        ip => ip && ip !== "ALLOW_ALL_FOR_TESTING"
+      );
+      const nextList = payload.mode === "append"
+        ? (current.includes(newIp) ? current : current.concat([newIp]))
+        : [newIp];
+      return {
+        status: "success",
+        timestamp: mvtTime,
+        allowedIps: nextList,
+        message: `Ameera Wi-Fi IP updated to ${nextList.join(", ")} (Demo).`
       };
     }
 
@@ -1829,6 +1905,7 @@ window.AMEERA_CONFIG = {
     }
 
     updateButtonStates();
+    renderManagerWifiBox();
   }
 
   function toggleSimulatedOffsite() {
@@ -2363,6 +2440,7 @@ window.AMEERA_CONFIG = {
     if (isSummary) {
       loadDailySummary();
     } else if (isDevices) {
+      renderManagerWifiBox();
       loadStaffDevices();
     }
   }
@@ -2492,8 +2570,90 @@ window.AMEERA_CONFIG = {
     }
   }
 
+  function renderManagerWifiBox() {
+    const detEl = document.getElementById("mgrDetectedIp");
+    const allowEl = document.getElementById("mgrAllowedIps");
+    if (detEl) {
+      detEl.textContent = state.currentIP || "Tap Refresh to check";
+    }
+    if (allowEl) {
+      const list = state.serverAllowedIps || CFG.ALLOWED_IPS || ["ALLOW_ALL_FOR_TESTING"];
+      allowEl.textContent = list.join(", ");
+    }
+  }
+
+  async function updateAmeeraWifiIp(mode) {
+    if (!state.isManagerUnlocked) return;
+    const msgEl = document.getElementById("wifiUpdateMsg");
+    const btnReplace = document.getElementById("btnUpdateWifiIp");
+    const btnAdd = document.getElementById("btnAddWifiIp");
+
+    if (state.simulateOffsite) {
+      msgEl.style.color = "var(--danger)";
+      msgEl.textContent = "Disable Simulated Off-Site mode before updating the IP.";
+      return;
+    }
+
+    btnReplace.disabled = true;
+    btnAdd.disabled = true;
+    msgEl.style.color = "var(--teal-deep)";
+    msgEl.textContent = "Detecting your current Wi-Fi IP...";
+
+    try {
+      const freshIp = await fetchPublicIP();
+      if (!freshIp || !/^[0-9a-fA-F:.]{7,45}$/.test(freshIp)) {
+        msgEl.style.color = "var(--danger)";
+        msgEl.textContent = "Could not detect a valid public IP. Check Wi-Fi connection and retry.";
+        return;
+      }
+
+      msgEl.textContent = `Updating Allowed Wi-Fi IP to ${freshIp}...`;
+      const resp = await callBackend({
+        action: "Update Allowed IP",
+        managerName: "Ifrat",
+        managerPassword: state.managerPinInMemory,
+        newIp: freshIp,
+        mode: mode === "append" ? "append" : "replace",
+        ip: freshIp
+      });
+
+      if (resp && resp.status === "success") {
+        if (Array.isArray(resp.allowedIps)) {
+          state.serverAllowedIps = resp.allowedIps;
+        } else {
+          state.serverAllowedIps = [freshIp];
+        }
+        state.currentIP = freshIp;
+        saveLocalLog(
+          {
+            staffName: "Ifrat",
+            team: "Guesthouse & Restaurant",
+            action: mode === "append" ? "Added 2nd Wi-Fi IP" : "Updated Wi-Fi IP",
+            breakDurationSeconds: null,
+            note: state.serverAllowedIps.join(", ")
+          },
+          resp.timestamp
+        );
+        renderManagerWifiBox();
+        await verifyWifiIP();
+        msgEl.style.color = "var(--success)";
+        msgEl.textContent = resp.message || `Allowed Wi-Fi IP updated to ${state.serverAllowedIps.join(", ")}.`;
+      } else {
+        msgEl.style.color = "var(--danger)";
+        msgEl.textContent = (resp && resp.message) || "Failed to update Wi-Fi IP.";
+      }
+    } catch (err) {
+      msgEl.style.color = "var(--danger)";
+      msgEl.textContent = `Error: ${err.message || "Network error"}`;
+    } finally {
+      btnReplace.disabled = false;
+      btnAdd.disabled = false;
+    }
+  }
+
   async function loadStaffDevices() {
     if (!state.isManagerUnlocked) return;
+    renderManagerWifiBox();
     const listEl = document.getElementById("devicesList");
     const statusEl = document.getElementById("devicesStatusMsg");
     statusEl.textContent = "";
@@ -2711,6 +2871,7 @@ window.AMEERA_CONFIG = {
   window.loadDailySummary = loadDailySummary;
   window.loadStaffDevices = loadStaffDevices;
   window.resetStaffDevice = resetStaffDevice;
+  window.updateAmeeraWifiIp = updateAmeeraWifiIp;
   window.exportCSV = exportCSV;
   window.resetDemoData = resetDemoData;
 
