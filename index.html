@@ -871,15 +871,15 @@ textarea {
       </div>
     </header>
 
-    <!-- Ameera Wi-Fi Gatekeeper Banner -->
+    <!-- Ameera GPS Location Gatekeeper Banner -->
     <section id="wifiBanner" class="wifi-banner" aria-live="polite">
       <div class="wifi-banner__left">
         <span class="wifi-dot" aria-hidden="true"></span>
-        <span id="wifiText">Checking Ameera Wi-Fi connection...</span>
+        <span id="wifiText">Checking Ameera Maldives location...</span>
       </div>
       <div class="wifi-banner__actions">
         <button type="button" id="btnSimulateWifi" class="btn-chip hidden" onclick="toggleSimulatedOffsite()">Test Off-Site</button>
-        <button type="button" class="btn-chip" onclick="verifyWifiIP()">Refresh</button>
+        <button type="button" class="btn-chip" onclick="verifyLocation()">Refresh</button>
       </div>
     </section>
 
@@ -984,7 +984,7 @@ textarea {
         <div class="segmented-tabs segmented-tabs--three" role="tablist">
           <button type="button" id="mgrSubAmendBtn" class="seg-btn active" onclick="switchManagerSubTab('amend')">Amend Timings</button>
           <button type="button" id="mgrSubSummaryBtn" class="seg-btn" onclick="switchManagerSubTab('summary')">Summary (17)</button>
-          <button type="button" id="mgrSubDevicesBtn" class="seg-btn" onclick="switchManagerSubTab('devices')">Wi-Fi &amp; Devices</button>
+          <button type="button" id="mgrSubDevicesBtn" class="seg-btn" onclick="switchManagerSubTab('devices')">Location &amp; Devices</button>
         </div>
 
         <!-- Sub-Tab 1: Amend Timings (Guesthouse Staff Only) -->
@@ -1036,24 +1036,28 @@ textarea {
           </div>
         </div>
 
-        <!-- Sub-Tab 3: Ameera Wi-Fi IP & Staff Phone Bindings -->
+        <!-- Sub-Tab 3: Ameera GPS Location Lock & Staff Phone Bindings -->
         <div id="mgrDevicesPane" class="hidden">
-          <div id="mgrWifiBox" class="wifi-mgr-box">
-            <div class="wifi-mgr-title">Ameera Wi-Fi IP Control</div>
+          <div id="mgrLocationBox" class="wifi-mgr-box">
+            <div class="wifi-mgr-title">Ameera GPS Location Control</div>
             <div class="wifi-mgr-meta">
-              <div><span>This Phone&rsquo;s IP:</span> <strong id="mgrDetectedIp">Checking...</strong></div>
-              <div><span>Allowed Ameera IP(s):</span> <strong id="mgrAllowedIps">Loading...</strong></div>
+              <div><span>This Phone&rsquo;s GPS:</span> <strong id="mgrDetectedCoords">Checking...</strong></div>
+              <div><span>Saved Ameera Pin:</span> <strong id="mgrSavedCoords">Not set yet</strong></div>
             </div>
+            <label class="field-label" for="mgrRadiusSelect" style="margin-bottom:4px;">Allowed Distance Radius</label>
+            <select id="mgrRadiusSelect" style="margin-bottom:10px; padding:9px 11px; font-size:0.86rem;">
+              <option value="50">50 meters (Strict)</option>
+              <option value="75" selected>75 meters (Recommended)</option>
+              <option value="100">100 meters</option>
+              <option value="150">150 meters</option>
+            </select>
             <div class="wifi-mgr-actions">
-              <button type="button" id="btnUpdateWifiIp" class="action-btn btn-primary btn-full" onclick="updateAmeeraWifiIp('replace')">
-                Set Current Wi-Fi as Ameera IP
-                <small>Replaces old IP if router restarted</small>
-              </button>
-              <button type="button" id="btnAddWifiIp" class="btn-outline" style="width:100%; padding:10px 12px;" onclick="updateAmeeraWifiIp('append')">
-                + Add Current IP as 2nd Router IP
+              <button type="button" id="btnUpdateLocation" class="action-btn btn-primary btn-full" onclick="updateAmeeraLocation()">
+                Set Current GPS as Ameera Location
+                <small>Stand inside Ameera Guesthouse &amp; tap once</small>
               </button>
             </div>
-            <div id="wifiUpdateMsg" class="status-feedback" role="status" style="margin-top:8px; min-height:16px;"></div>
+            <div id="locationUpdateMsg" class="status-feedback" role="status" style="margin-top:8px; min-height:16px;"></div>
           </div>
 
           <div class="summary-toolbar">
@@ -1088,13 +1092,16 @@ textarea {
  *    Web App and paste the resulting `/exec` URL into `APPS_SCRIPT_URL` below.
  *    Leave it empty ("") to run in local interactive Demo Mode.
  *
- * 2. When connected to Google Apps Script, live Wi-Fi IP restrictions and the
- *    Manager PIN are read dynamically from the `Settings` tab in your Google Sheet
- *    so you never need to edit or redeploy code when Ameera's router IP changes.
+ * 2. When connected to Google Apps Script, Ameera Maldives' GPS coordinates,
+ *    geofence radius, and Manager PIN are read dynamically from the `Settings`
+ *    tab in your Google Sheet so you never need to edit or redeploy code.
  */
 window.AMEERA_CONFIG = {
   APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzjt8cSn6mvs2OVzwu5fhZQs3r2EBDl88FXpXIzxBn3FMdTIiiIBYJPZB2lV5UJUnL2uA/exec",
-  ALLOWED_IPS: ["69.94.90.166"],
+  AMEERA_LAT: null,
+  AMEERA_LNG: null,
+  GEOFENCE_RADIUS_METERS: 75,
+  MAX_GPS_ACCURACY_METERS: 250,
   BREAK_LIMIT_SECONDS: 3600,
   DEMO_MANAGER_PIN: "1234",
   SHIFT_START: "06:00",
@@ -1191,10 +1198,16 @@ window.AMEERA_CONFIG = {
     enforceDeviceBinding: true,
     boundStaffName: null,
     boundTeam: null,
-    currentIP: null,
-    isWifiAuthorized: false,
+    currentLat: null,
+    currentLng: null,
+    currentAccuracy: null,
+    locationConfigured: false,
+    ameeraLat: null,
+    ameeraLng: null,
+    radiusMeters: CFG.GEOFENCE_RADIUS_METERS || 75,
+    maxAccuracyMeters: CFG.MAX_GPS_ACCURACY_METERS || 250,
+    isLocationAuthorized: false,
     simulateOffsite: false,
-    serverAllowedIps: null,
     isManagerUnlocked: false,
     managerPinInMemory: "",
     breakInterval: null,
@@ -1400,7 +1413,11 @@ window.AMEERA_CONFIG = {
       const found = payload.deviceId ? devices.find(d => d.deviceId === payload.deviceId) : null;
       return {
         status: "success",
-        allowedIps: CFG.ALLOWED_IPS || ["ALLOW_ALL_FOR_TESTING"],
+        locationConfigured: Boolean(state.locationConfigured),
+        ameeraLat: state.ameeraLat,
+        ameeraLng: state.ameeraLng,
+        radiusMeters: state.radiusMeters || CFG.GEOFENCE_RADIUS_METERS || 75,
+        maxAccuracyMeters: CFG.MAX_GPS_ACCURACY_METERS || 250,
         mvtDate,
         enforceDeviceBinding: true,
         boundStaffName: found ? found.staffName : null,
@@ -1448,25 +1465,24 @@ window.AMEERA_CONFIG = {
       };
     }
 
-    if (payload.action === "Update Allowed IP") {
+    if (payload.action === "Update Ameera Location") {
       if (String(payload.managerPassword || "") !== String(CFG.DEMO_MANAGER_PIN || "1234")) {
         return { status: "error", message: "Incorrect Manager PIN." };
       }
-      const newIp = String(payload.newIp || "").trim();
-      if (!/^[0-9a-fA-F:.]{7,45}$/.test(newIp)) {
-        return { status: "error", message: `Invalid IP address: "${newIp}".` };
+      const lat = Number(payload.lat);
+      const lng = Number(payload.lng);
+      const rad = Number(payload.radiusMeters) || 75;
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+        return { status: "error", message: "Invalid GPS coordinates." };
       }
-      const current = (state.serverAllowedIps || CFG.ALLOWED_IPS || []).filter(
-        ip => ip && ip !== "ALLOW_ALL_FOR_TESTING"
-      );
-      const nextList = payload.mode === "append"
-        ? (current.includes(newIp) ? current : current.concat([newIp]))
-        : [newIp];
       return {
         status: "success",
         timestamp: mvtTime,
-        allowedIps: nextList,
-        message: `Ameera Wi-Fi IP updated to ${nextList.join(", ")} (Demo).`
+        locationConfigured: true,
+        ameeraLat: Number(lat.toFixed(6)),
+        ameeraLng: Number(lng.toFixed(6)),
+        radiusMeters: rad,
+        message: `Ameera GPS pin saved (${lat.toFixed(6)}, ${lng.toFixed(6)} · ${rad}m radius) (Demo).`
       };
     }
 
@@ -1820,41 +1836,66 @@ window.AMEERA_CONFIG = {
   }
 
   /* ========================================================================
-     Wi-Fi IP Verification
+     GPS Location Lock (Geofencing)
      ======================================================================== */
-  async function fetchPublicIP() {
-    const endpoints = [
-      { url: "https://api.ipify.org?format=json", parse: d => d.ip },
-      { url: "https://api64.ipify.org?format=json", parse: d => d.ip },
-      { url: "https://ipwho.is/", parse: d => d.ip }
-    ];
-    for (const ep of endpoints) {
-      try {
-        const res = await fetch(ep.url, { cache: "no-store" });
-        if (!res.ok) continue;
-        const data = await res.json();
-        const ip = ep.parse(data);
-        if (ip) return ip;
-      } catch (_) {
-        // try next provider
-      }
-    }
-    return null;
+  function calculateDistanceMeters(lat1, lng1, lat2, lng2) {
+    const R = 6371000;
+    const toRad = d => (d * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+      Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return Math.round(R * c);
   }
 
-  async function verifyWifiIP() {
+  function getCurrentGpsPosition() {
+    return new Promise((resolve, reject) => {
+      if (!navigator.geolocation) {
+        reject(new Error("GPS is not supported on this browser."));
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          resolve({
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            accuracy: pos.coords.accuracy
+          });
+        },
+        err => {
+          if (err && err.code === 1) {
+            reject(new Error("Location blocked — allow GPS permission in phone Settings and tap Refresh."));
+          } else if (err && err.code === 3) {
+            reject(new Error("GPS timed out — step closer to a window/door and tap Refresh."));
+          } else {
+            reject(new Error("Unable to read GPS location — turn on Location Services and tap Refresh."));
+          }
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 15000,
+          maximumAge: 10000
+        }
+      );
+    });
+  }
+
+  async function verifyLocation() {
     const banner = document.getElementById("wifiBanner");
     const text = document.getElementById("wifiText");
     banner.className = "wifi-banner";
-    text.textContent = "Verifying Ameera Maldives Wi-Fi...";
+    text.textContent = "Checking your GPS location...";
     setActionButtonsEnabled(false);
 
     if (state.simulateOffsite) {
-      state.currentIP = "198.51.100.42 (Simulated 4G)";
-      state.isWifiAuthorized = false;
+      state.isLocationAuthorized = false;
       banner.className = "wifi-banner wifi-blocked";
-      text.textContent = `Blocked (${state.currentIP}) — Connect to Ameera Wi-Fi only`;
+      text.textContent = `Off-Site (420m from Ameera · simulated) — Must be within ${state.radiusMeters}m`;
       updateButtonStates();
+      renderManagerLocationBox();
       return;
     }
 
@@ -1864,9 +1905,11 @@ window.AMEERA_CONFIG = {
         deviceId: state.deviceId
       });
       if (cfgResp && cfgResp.status === "success") {
-        if (Array.isArray(cfgResp.allowedIps)) {
-          state.serverAllowedIps = cfgResp.allowedIps;
-        }
+        state.locationConfigured = Boolean(cfgResp.locationConfigured);
+        state.ameeraLat = cfgResp.ameeraLat !== null && cfgResp.ameeraLat !== undefined ? Number(cfgResp.ameeraLat) : null;
+        state.ameeraLng = cfgResp.ameeraLng !== null && cfgResp.ameeraLng !== undefined ? Number(cfgResp.ameeraLng) : null;
+        if (Number(cfgResp.radiusMeters)) state.radiusMeters = Number(cfgResp.radiusMeters);
+        if (Number(cfgResp.maxAccuracyMeters)) state.maxAccuracyMeters = Number(cfgResp.maxAccuracyMeters);
         if (typeof cfgResp.enforceDeviceBinding === "boolean") {
           state.enforceDeviceBinding = cfgResp.enforceDeviceBinding;
         }
@@ -1874,47 +1917,80 @@ window.AMEERA_CONFIG = {
         state.boundTeam = cfgResp.boundTeam || null;
       }
     } catch (_) {
-      // Fallback to local config if Get Config unavailable
+      // Continue with current config state if Get Config is temporarily unavailable
     }
 
-    const allowedList = state.serverAllowedIps || CFG.ALLOWED_IPS || ["ALLOW_ALL_FOR_TESTING"];
-    const allowAll = allowedList.includes("ALLOW_ALL_FOR_TESTING");
-
-    const detectedIp = await fetchPublicIP();
-    if (!detectedIp && !allowAll) {
-      state.isWifiAuthorized = false;
-      banner.className = "wifi-banner wifi-blocked";
-      text.textContent = "Cannot verify Wi-Fi IP — Check connection and tap Refresh";
+    try {
+      const pos = await getCurrentGpsPosition();
+      state.currentLat = pos.lat;
+      state.currentLng = pos.lng;
+      state.currentAccuracy = pos.accuracy;
+    } catch (err) {
+      state.currentLat = null;
+      state.currentLng = null;
+      state.currentAccuracy = null;
+      if (!state.locationConfigured) {
+        state.isLocationAuthorized = true;
+        banner.className = "wifi-banner wifi-ok";
+        text.textContent = "Setup Mode — Open Ifrat's Location & Devices tab to set Ameera GPS pin";
+      } else {
+        state.isLocationAuthorized = false;
+        banner.className = "wifi-banner wifi-blocked";
+        text.textContent = err.message || "Allow GPS access to verify you are at Ameera Maldives";
+      }
       updateButtonStates();
+      renderManagerLocationBox();
       return;
     }
 
-    state.currentIP = detectedIp || "LOCAL_TEST_CLIENT";
-    const allowed = allowAll || allowedList.includes(state.currentIP);
+    const acc = Math.round(state.currentAccuracy || 0);
 
-    if (allowed) {
-      state.isWifiAuthorized = true;
+    if (!state.locationConfigured || !Number.isFinite(state.ameeraLat) || !Number.isFinite(state.ameeraLng)) {
+      state.isLocationAuthorized = true;
       banner.className = "wifi-banner wifi-ok";
-      text.textContent = allowAll
-        ? `Wi-Fi Check Ready (${state.currentIP} · Testing Mode)`
-        : `Connected to Ameera Wi-Fi (${state.currentIP})`;
-    } else {
-      state.isWifiAuthorized = false;
+      text.textContent = `GPS Ready (±${acc}m) — Set Ameera pin in Manager tab`;
+      updateButtonStates();
+      renderManagerLocationBox();
+      return;
+    }
+
+    if (acc > state.maxAccuracyMeters) {
+      state.isLocationAuthorized = false;
       banner.className = "wifi-banner wifi-blocked";
-      text.textContent = `Blocked (${state.currentIP}) — Connect to Ameera Wi-Fi only`;
+      text.textContent = `Weak GPS signal (±${acc}m) — Step near a window/door & tap Refresh`;
+      updateButtonStates();
+      renderManagerLocationBox();
+      return;
+    }
+
+    const dist = calculateDistanceMeters(
+      state.currentLat,
+      state.currentLng,
+      state.ameeraLat,
+      state.ameeraLng
+    );
+
+    if (dist <= state.radiusMeters) {
+      state.isLocationAuthorized = true;
+      banner.className = "wifi-banner wifi-ok";
+      text.textContent = `At Ameera Maldives (${dist}m away · ±${acc}m)`;
+    } else {
+      state.isLocationAuthorized = false;
+      banner.className = "wifi-banner wifi-blocked";
+      text.textContent = `Off-Site (${dist}m from Ameera) — Must be within ${state.radiusMeters}m`;
     }
 
     updateButtonStates();
-    renderManagerWifiBox();
+    renderManagerLocationBox();
   }
 
   function toggleSimulatedOffsite() {
     state.simulateOffsite = !state.simulateOffsite;
     const btn = document.getElementById("btnSimulateWifi");
     if (btn) {
-      btn.textContent = state.simulateOffsite ? "Restore Wi-Fi" : "Test Off-Site";
+      btn.textContent = state.simulateOffsite ? "Restore GPS" : "Test Off-Site";
     }
-    verifyWifiIP();
+    verifyLocation();
   }
 
   /* ========================================================================
@@ -2143,9 +2219,9 @@ window.AMEERA_CONFIG = {
 
     updateDeviceBadge();
 
-    if (!state.isWifiAuthorized) {
+    if (!state.isLocationAuthorized) {
       setActionButtonsEnabled(false);
-      statusBar.innerHTML = `<span class="status-pill is-danger">Connect to Ameera Wi-Fi to unlock</span>`;
+      statusBar.innerHTML = `<span class="status-pill is-danger">Must be at Ameera Maldives to unlock</span>`;
       return;
     }
 
@@ -2217,8 +2293,8 @@ window.AMEERA_CONFIG = {
       }
     }
 
-    await verifyWifiIP();
-    if (!state.isWifiAuthorized) return;
+    await verifyLocation();
+    if (!state.isLocationAuthorized) return;
 
     const breakKey = getBreakStorageKey(staffName, mvtDate);
     let breakDurationSeconds = null;
@@ -2255,7 +2331,9 @@ window.AMEERA_CONFIG = {
       staffName,
       team,
       action,
-      ip: state.currentIP,
+      lat: state.currentLat,
+      lng: state.currentLng,
+      accuracy: state.currentAccuracy,
       deviceId: state.deviceId,
       deviceLabel: state.deviceLabel,
       breakDurationSeconds
@@ -2440,7 +2518,7 @@ window.AMEERA_CONFIG = {
     if (isSummary) {
       loadDailySummary();
     } else if (isDevices) {
-      renderManagerWifiBox();
+      renderManagerLocationBox();
       loadStaffDevices();
     }
   }
@@ -2570,90 +2648,100 @@ window.AMEERA_CONFIG = {
     }
   }
 
-  function renderManagerWifiBox() {
-    const detEl = document.getElementById("mgrDetectedIp");
-    const allowEl = document.getElementById("mgrAllowedIps");
+  function renderManagerLocationBox() {
+    const detEl = document.getElementById("mgrDetectedCoords");
+    const savedEl = document.getElementById("mgrSavedCoords");
+    const radEl = document.getElementById("mgrRadiusSelect");
     if (detEl) {
-      detEl.textContent = state.currentIP || "Tap Refresh to check";
+      if (Number.isFinite(state.currentLat) && Number.isFinite(state.currentLng)) {
+        const acc = Math.round(state.currentAccuracy || 0);
+        detEl.textContent = `${state.currentLat.toFixed(6)}, ${state.currentLng.toFixed(6)} (±${acc}m)`;
+      } else {
+        detEl.textContent = "Tap Refresh above or button below";
+      }
     }
-    if (allowEl) {
-      const list = state.serverAllowedIps || CFG.ALLOWED_IPS || ["ALLOW_ALL_FOR_TESTING"];
-      allowEl.textContent = list.join(", ");
+    if (savedEl) {
+      if (state.locationConfigured && Number.isFinite(state.ameeraLat) && Number.isFinite(state.ameeraLng)) {
+        savedEl.textContent = `${state.ameeraLat.toFixed(6)}, ${state.ameeraLng.toFixed(6)} (${state.radiusMeters}m radius)`;
+      } else {
+        savedEl.textContent = "Not set yet — tap button below at Ameera";
+      }
+    }
+    if (radEl && state.radiusMeters) {
+      const targetVal = String(state.radiusMeters);
+      if (Array.from(radEl.options).some(o => o.value === targetVal)) {
+        radEl.value = targetVal;
+      }
     }
   }
 
-  async function updateAmeeraWifiIp(mode) {
+  async function updateAmeeraLocation() {
     if (!state.isManagerUnlocked) return;
-    const msgEl = document.getElementById("wifiUpdateMsg");
-    const btnReplace = document.getElementById("btnUpdateWifiIp");
-    const btnAdd = document.getElementById("btnAddWifiIp");
+    const msgEl = document.getElementById("locationUpdateMsg");
+    const btn = document.getElementById("btnUpdateLocation");
+    const radEl = document.getElementById("mgrRadiusSelect");
+    const radiusMeters = Number(radEl ? radEl.value : 75) || 75;
 
     if (state.simulateOffsite) {
       msgEl.style.color = "var(--danger)";
-      msgEl.textContent = "Disable Simulated Off-Site mode before updating the IP.";
+      msgEl.textContent = "Disable Simulated Off-Site mode before saving location.";
       return;
     }
 
-    btnReplace.disabled = true;
-    btnAdd.disabled = true;
+    btn.disabled = true;
     msgEl.style.color = "var(--teal-deep)";
-    msgEl.textContent = "Detecting your current Wi-Fi IP...";
+    msgEl.textContent = "Reading high-accuracy GPS...";
 
     try {
-      const freshIp = await fetchPublicIP();
-      if (!freshIp || !/^[0-9a-fA-F:.]{7,45}$/.test(freshIp)) {
-        msgEl.style.color = "var(--danger)";
-        msgEl.textContent = "Could not detect a valid public IP. Check Wi-Fi connection and retry.";
-        return;
-      }
+      const pos = await getCurrentGpsPosition();
+      state.currentLat = pos.lat;
+      state.currentLng = pos.lng;
+      state.currentAccuracy = pos.accuracy;
 
-      msgEl.textContent = `Updating Allowed Wi-Fi IP to ${freshIp}...`;
+      msgEl.textContent = `Saving ${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)} (${radiusMeters}m radius)...`;
       const resp = await callBackend({
-        action: "Update Allowed IP",
+        action: "Update Ameera Location",
         managerName: "Ifrat",
         managerPassword: state.managerPinInMemory,
-        newIp: freshIp,
-        mode: mode === "append" ? "append" : "replace",
-        ip: freshIp
+        lat: pos.lat,
+        lng: pos.lng,
+        radiusMeters
       });
 
       if (resp && resp.status === "success") {
-        if (Array.isArray(resp.allowedIps)) {
-          state.serverAllowedIps = resp.allowedIps;
-        } else {
-          state.serverAllowedIps = [freshIp];
-        }
-        state.currentIP = freshIp;
+        state.locationConfigured = true;
+        state.ameeraLat = Number(resp.ameeraLat);
+        state.ameeraLng = Number(resp.ameeraLng);
+        state.radiusMeters = Number(resp.radiusMeters) || radiusMeters;
         saveLocalLog(
           {
             staffName: "Ifrat",
             team: "Guesthouse & Restaurant",
-            action: mode === "append" ? "Added 2nd Wi-Fi IP" : "Updated Wi-Fi IP",
+            action: "Updated Ameera GPS Pin",
             breakDurationSeconds: null,
-            note: state.serverAllowedIps.join(", ")
+            note: `${state.ameeraLat.toFixed(5)}, ${state.ameeraLng.toFixed(5)} (${state.radiusMeters}m)`
           },
           resp.timestamp
         );
-        renderManagerWifiBox();
-        await verifyWifiIP();
+        renderManagerLocationBox();
+        await verifyLocation();
         msgEl.style.color = "var(--success)";
-        msgEl.textContent = resp.message || `Allowed Wi-Fi IP updated to ${state.serverAllowedIps.join(", ")}.`;
+        msgEl.textContent = resp.message || "Ameera Maldives GPS location saved.";
       } else {
         msgEl.style.color = "var(--danger)";
-        msgEl.textContent = (resp && resp.message) || "Failed to update Wi-Fi IP.";
+        msgEl.textContent = (resp && resp.message) || "Failed to save GPS location.";
       }
     } catch (err) {
       msgEl.style.color = "var(--danger)";
-      msgEl.textContent = `Error: ${err.message || "Network error"}`;
+      msgEl.textContent = err.message || "Unable to read GPS location.";
     } finally {
-      btnReplace.disabled = false;
-      btnAdd.disabled = false;
+      btn.disabled = false;
     }
   }
 
   async function loadStaffDevices() {
     if (!state.isManagerUnlocked) return;
-    renderManagerWifiBox();
+    renderManagerLocationBox();
     const listEl = document.getElementById("devicesList");
     const statusEl = document.getElementById("devicesStatusMsg");
     statusEl.textContent = "";
@@ -2828,7 +2916,7 @@ window.AMEERA_CONFIG = {
     stopBreakTimerUI();
     selectTeam("Guesthouse & Restaurant", false);
     renderLogs();
-    verifyWifiIP();
+    verifyLocation();
     document.getElementById("statusMsg").textContent = "Demo data cleared.";
   }
 
@@ -2852,14 +2940,14 @@ window.AMEERA_CONFIG = {
     const initialTeam = ROSTER[savedTeam] ? savedTeam : "Guesthouse & Restaurant";
     selectTeam(initialTeam, true);
     renderLogs();
-    verifyWifiIP();
+    verifyLocation();
   }
 
   // Expose handlers referenced by inline HTML attributes
   window.selectTeam = selectTeam;
   window.handleStaffChange = handleStaffChange;
   window.logAction = logAction;
-  window.verifyWifiIP = verifyWifiIP;
+  window.verifyLocation = verifyLocation;
   window.toggleSimulatedOffsite = toggleSimulatedOffsite;
   window.fastForwardBreakDemo = fastForwardBreakDemo;
   window.switchTab = switchTab;
@@ -2871,7 +2959,7 @@ window.AMEERA_CONFIG = {
   window.loadDailySummary = loadDailySummary;
   window.loadStaffDevices = loadStaffDevices;
   window.resetStaffDevice = resetStaffDevice;
-  window.updateAmeeraWifiIp = updateAmeeraWifiIp;
+  window.updateAmeeraLocation = updateAmeeraLocation;
   window.exportCSV = exportCSV;
   window.resetDemoData = resetDemoData;
 
